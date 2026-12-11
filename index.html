@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dilla Mart - ኦንላይን ግብይት</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; padding-bottom: 90px; }
+    header { background: #1e293b; padding: 16px; border-bottom: 1px solid #334155; position: sticky; top: 0; z-index: 20; }
+    header h1 { font-size: 1.25rem; color: #4ade80; }
+    header p { font-size: 0.85rem; color: #94a3b8; margin-top: 4px; }
+    .categories { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px; background: #1e293b; border-bottom: 1px solid #334155; }
+    .cat-btn { background: #334155; color: #e2e8f0; border: none; padding: 8px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; font-size: 0.85rem; }
+    .cat-btn.active { background: #16a34a; color: #fff; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; padding: 16px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+    .thumb { font-size: 2.2rem; text-align: center; background: #0f172a; border-radius: 8px; padding: 14px 8px; }
+    .prod-name { font-size: 0.9rem; font-weight: 600; line-height: 1.3; }
+    .prod-price { color: #4ade80; font-weight: 700; font-size: 0.95rem; margin-top: 4px; }
+    .add-btn { width: 100%; background: #16a34a; color: #fff; border: none; padding: 9px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .add-btn:hover { background: #15803d; }
+    .footer-note { text-align: center; color: #94a3b8; font-size: 0.85rem; padding: 16px; }
+    .footer-note a { color: #38bdf8; text-decoration: none; }
+    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; border-top: 1px solid #334155; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; z-index: 30; }
+    .cart-info { font-size: 0.9rem; font-weight: 600; }
+    .order-btn { background: #16a34a; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .order-btn:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🛍️ Dilla Mart</h1>
+    <p>ዕቃ ይምረጡ፣ ወደ ካርት ያስገቡ፣ ትዕዛዝ ይላኩ</p>
+  </header>
+
+  <nav class="categories" id="categoryBar">
+    <button class="cat-btn active" data-cat="ሁሉም">ሁሉም</button>
+    <button class="cat-btn" data-cat="Electronics">Electronics</button>
+    <button class="cat-btn" data-cat="Personal Care">Personal Care</button>
+    <button class="cat-btn" data-cat="Kids">Kids</button>
+    <button class="cat-btn" data-cat="Home & Kitchen">Home & Kitchen</button>
+  </nav>
+
+  <main class="grid" id="productGrid"></main>
+
+  <div class="footer-note">
+    ቻናሎች: <a href="https://t.me/dgebeya">@dgebeya</a> · <a href="https://t.me/dillaamazon">@dillaamazon</a>
+  </div>
+
+  <div class="cart-bar">
+    <div class="cart-info" id="cartSummary">ካርት ባዶ ነው</div>
+    <button class="order-btn" id="checkoutBtn" disabled>ትዕዛዝ ላክ</button>
+  </div>
+
+  <script>
+    const ORDER_USERNAME = "ORDER_WOLDE";
+
+    const products = [
+      { id: 1, name: "USB Rechargeable Fan Cap", price: 1900, cat: "Personal Care", icon: "🧢" },
+      { id: 2, name: "100 Speed Handheld Portable Fan", price: 1500, cat: "Electronics", icon: "🌀" },
+      { id: 3, name: "2-Tier Dish and Bowl Rack", price: 3900, cat: "Home & Kitchen", icon: "🍽️" },
+      { id: 4, name: "3-Tier Toilet Rack", price: 3900, cat: "Home & Kitchen", icon: "🚿" },
+      { id: 5, name: "DoudaNer Baby Feeding Bottle & Cup", price: 1300, cat: "Kids", icon: "🍼" },
+      { id: 6, name: "Stainless Steel Espresso Maker (12 Cup)", price: 3000, cat: "Home & Kitchen", icon: "☕" },
+      { id: 7, name: "Adjustable Base (Washing Machine & Fridge)", price: 3650, cat: "Home & Kitchen", icon: "🧊" },
+      { id: 8, name: "Stainless Steel Lunch Box", price: 900, cat: "Kids", icon: "🍱" },
+      { id: 9, name: "Nutricook 9-in-1 Electric Pressure Cooker", price: 16200, cat: "Home & Kitchen", icon: "🍲" },
+      { id: 10, name: "Mother's Bag and Travel Bag", price: 1600, cat: "Personal Care", icon: "👜" },
+      { id: 11, name: "Special Base for Refrigerators", price: 1900, cat: "Home & Kitchen", icon: "🧊" },
+      { id: 12, name: "Sanford Italy Pizza Pan (44cm)", price: 11500, cat: "Home & Kitchen", icon: "🍕" },
+      { id: 13, name: "12 Pieces Rotating Spices Jar Set", price: 3300, cat: "Home & Kitchen", icon: "🫙" },
+      { id: 14, name: "Baby Bath Net Bed", price: 800, cat: "Kids", icon: "🛁" },
+      { id: 15, name: "Momcoc Fry Pan Set (24cm)", price: 2100, cat: "Home & Kitchen", icon: "🍳" },
+      { id: 16, name: "Momcoc Fry Pan Set (26cm)", price: 2400, cat: "Home & Kitchen", icon: "🍳" },
+      { id: 17, name: "Momcoc Fry Pan Set (28cm)", price: 2600, cat: "Home & Kitchen", icon: "🍳" },
+      { id: 18, name: "Travel Bottle Set", price: 850, cat: "Personal Care", icon: "🧴" },
+      { id: 19, name: "Migraine & Headache Relief Gel Cap", price: 1100, cat: "Personal Care", icon: "❄️" },
+      { id: 20, name: "Rugby Style Balls for Grip Strength", price: 300, cat: "Personal Care", icon: "🏈" },
+      { id: 21, name: "Coffee Grinder Machine (100g)", price: 6000, cat: "Electronics", icon: "☕" },
+      { id: 22, name: "Coffee Grinder Machine (200g)", price: 8000, cat: "Electronics", icon: "☕" },
+      { id: 23, name: "Coffee Grinder Machine (500g)", price: 13000, cat: "Electronics", icon: "☕" },
+      { id: 24, name: "Coffee Grinder Machine (1000g)", price: 18000, cat: "Electronics", icon: "☕" },
+      { id: 25, name: "Coffee Grinder Machine (3500g)", price: 33500, cat: "Electronics", icon: "☕" },
+      { id: 26, name: "Spin Mop 360°", price: 5500, cat: "Home & Kitchen", icon: "🧹" },
+      { id: 27, name: "Grain Storage with Dispenser", price: 2700, cat: "Home & Kitchen", icon: "🌾" },
+      { id: 28, name: "2 in 1 Spray Window Cleaner", price: 800, cat: "Home & Kitchen", icon: "🪟" },
+      { id: 29, name: "4-Tier Shoe Cabinet with Coat/Hat Rack", price: 4500, cat: "Home & Kitchen", icon: "👟" },
+      { id: 30, name: "Haochu Ceramic Pizza Pan", price: 9500, cat: "Home & Kitchen", icon: "🍕" },
+      { id: 31, name: "Philips 1000 Series Shaver", price: 5000, cat: "Personal Care", icon: "🪒" },
+      { id: 32, name: "Curling Brush", price: 350, cat: "Personal Care", icon: "🪮" },
+      { id: 33, name: "Stainless Steel Lemon Squeezer", price: 1100, cat: "Home & Kitchen", icon: "🍋" },
+      { id: 34, name: "Wall Hook Rack", price: 900, cat: "Home & Kitchen", icon: "🪝" },
+      { id: 35, name: "Vacuum Flask Set (1 Flask + 3 Cups)", price: 1300, cat: "Home & Kitchen", icon: "🫙" },
+      { id: 36, name: "Romantika Large Capacity Canvas Tote Bag", price: 900, cat: "Personal Care", icon: "👜" },
+      { id: 37, name: "Baby 5 in 1 Multifunction Mamy Bag", price: 2300, cat: "Kids", icon: "🍼" },
+      { id: 38, name: "Pozzer Smart TV Box 2026", price: 6600, cat: "Electronics", icon: "📺" },
+      { id: 39, name: "10pcs Flexible Hair Curling Rods", price: 550, cat: "Personal Care", icon: "🎀" },
+      { id: 40, name: "8in1 Blueidea Fascial Gun Massager", price: 5500, cat: "Personal Care", icon: "💆" },
+      { id: 41, name: "WIWU Skin Armor Sleeve (MacBook Shockproof Bag)", price: 3300, cat: "Electronics", icon: "💻" },
+      { id: 42, name: "Super Soft Luxury Plush Blanket", price: 6300, cat: "Home & Kitchen", icon: "🛏️" },
+      { id: 43, name: "Baby Nasal Aspirator", price: 550, cat: "Kids", icon: "🍼" },
+      { id: 44, name: "Manual Coffee Grinder", price: 1700, cat: "Home & Kitchen", icon: "☕" },
+      { id: 45, name: "Stainless Steel Kitchen Cabinet Rack", price: 2200, cat: "Home & Kitchen", icon: "🗄️" },
+      { id: 46, name: "Stainless Steel Rolling Pin", price: 2200, cat: "Home & Kitchen", icon: "🥖" },
+      { id: 47, name: "Mini Pocket Sun and Rain Umbrella", price: 1400, cat: "Personal Care", icon: "☂️" },
+      { id: 48, name: "Stainless Steel Door Hanger Hook", price: 900, cat: "Home & Kitchen", icon: "🪝" },
+      { id: 49, name: "Shower Curtain (180x180cm)", price: 1900, cat: "Home & Kitchen", icon: "🚿" },
+      { id: 50, name: "Door Bottom Strip Sealer", price: 800, cat: "Home & Kitchen", icon: "🚪" },
+      { id: 51, name: "Silicone Oven Gloves", price: 950, cat: "Home & Kitchen", icon: "🧤" },
+      { id: 52, name: "Waterproof Kitchen Apron", price: 1600, cat: "Home & Kitchen", icon: "👨‍🍳" },
+      { id: 53, name: "Digital Luggage Scale", price: 1500, cat: "Electronics", icon: "⚖️" },
+      { id: 54, name: "LED Fireplace Lantern", price: 2050, cat: "Home & Kitchen", icon: "🏮" },
+      { id: 55, name: "Electric Milk Frother (2 Pcs Set)", price: 900, cat: "Home & Kitchen", icon: "☕" },
+      { id: 56, name: "Self Adhesive Wood Grain Sticker", price: 1500, cat: "Home & Kitchen", icon: "🪵" },
+      { id: 57, name: "Straight Comb Hair Stylist", price: 1600, cat: "Personal Care", icon: "💇‍♀️" },
+      { id: 58, name: "Solar Induction Wall Lamp (18W)", price: 2500, cat: "Electronics", icon: "☀️" },
+      { id: 59, name: "Cold-Keeping Cup", price: 2000, cat: "Home & Kitchen", icon: "🥤" },
+      { id: 60, name: "Food Mash and Serve Bowl", price: 600, cat: "Kids", icon: "🥣" },
+      { id: 61, name: "High Pressure Water Gun Set", price: 1100, cat: "Home & Kitchen", icon: "🚿" },
+      { id: 62, name: "Sonifer Steam Iron (SF-9078)", price: 4000, cat: "Electronics", icon: "♨️" },
+      { id: 63, name: "Food Mould Tool", price: 900, cat: "Home & Kitchen", icon: "🍪" },
+      { id: 64, name: "USB Starry Sky Projection Night Light", price: 3000, cat: "Electronics", icon: "🌌" },
+      { id: 65, name: "Foldable Food Cover", price: 900, cat: "Home & Kitchen", icon: "🍽️" },
+      { id: 66, name: "Self-Wringing Twist Mop", price: 2000, cat: "Home & Kitchen", icon: "🧹" },
+      { id: 67, name: "Simple Wardrobe", price: 6600, cat: "Home & Kitchen", icon: "🗄️" },
+      { id: 68, name: "Portable Ice Bath Towel", price: 1000, cat: "Personal Care", icon: "🧊" },
+      { id: 69, name: "Low Temperature Aluminum Welding Rods", price: 700, cat: "Electronics", icon: "🔧" },
+      { id: 70, name: "7-Hole Smiley Face Non-Stick Pancake Pan", price: 2000, cat: "Home & Kitchen", icon: "🥞" },
+      { id: 71, name: "Silicone Food Container", price: 500, cat: "Home & Kitchen", icon: "🥡" },
+      { id: 72, name: "Sign LED Galaxy Projector", price: 3000, cat: "Electronics", icon: "🌌" },
+      { id: 73, name: "Canon Humidifier", price: 1900, cat: "Electronics", icon: "💨" },
+      { id: 74, name: "Full Color Mini Humidifier", price: 1500, cat: "Electronics", icon: "🌸" },
+      { id: 75, name: "Charcoal Fire Humidifier", price: 1900, cat: "Electronics", icon: "🔥" },
+      { id: 76, name: "Saachi Electric Kettle (1.8L)", price: 4000, cat: "Home & Kitchen", icon: "⚡" }
+    ];
+
+    let activeCategory = "ሁሉም";
+    const cart = {};
+
+    const gridEl = document.getElementById("productGrid");
+    const categoryBar = document.getElementById("categoryBar");
+    const cartSummaryEl = document.getElementById("cartSummary");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+
+    function renderProducts() {
+      const filtered = activeCategory === "ሁሉም"
+        ? products
+        : products.filter(p => p.cat === activeCategory);
+
+      gridEl.innerHTML = filtered.map(p => `
+        <article class="card">
+          <div>
+            <div class="thumb">${p.icon}</div>
+            <div class="prod-name">${p.name}</div>
+            <div class="prod-price">${p.price.toLocaleString()} ብር</div>
+          </div>
+          <button class="add-btn" onclick="addToCart(${p.id})">ወደ ካርት</button>
+        </article>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      updateCartBar();
+    }
+
+    function updateCartBar() {
+      let totalItems = 0;
+      let totalPrice = 0;
+      for (const [idStr, qty] of Object.entries(cart)) {
+        const prod = products.find(p => p.id === Number(idStr));
+        if (prod && qty > 0) {
+          totalItems += qty;
+          totalPrice += prod.price * qty;
+        }
+      }
+      if (totalItems === 0) {
+        cartSummaryEl.textContent = "ካርት ባዶ ነው";
+        checkoutBtn.disabled = true;
+      } else {
+        cartSummaryEl.textContent = `${totalItems} ዕቃ · ${totalPrice.toLocaleString()} ብር`;
+        checkoutBtn.disabled = false;
+      }
+    }
+
+    categoryBar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".cat-btn");
+      if (!btn) return;
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCategory = btn.dataset.cat;
+      renderProducts();
+    });
+
+    checkoutBtn.addEventListener("click", () => {
+      const lines = ["ሰላም Dilla Mart፣ የሚከተሉትን ዕቃዎች ማዘዝ እፈልጋለሁ፦", ""];
+      let grandTotal = 0;
+      for (const [idStr, qty] of Object.entries(cart)) {
+        const prod = products.find(p => p.id === Number(idStr));
+        if (prod && qty > 0) {
+          const lineTotal = prod.price * qty;
+          grandTotal += lineTotal;
+          lines.push(`• ${prod.name} x${qty} = ${lineTotal.toLocaleString()} ብር`);
+        }
+      }
+      lines.push("", `ጠቅላላ ድምር: ${grandTotal.toLocaleString()} ብር`);
+      const text = encodeURIComponent(lines.join("\n"));
+      window.open(`https://t.me/${ORDER_USERNAME}?text=${text}`, "_blank");
+    });
+
+    renderProducts();
+    updateCartBar();
+  </script>
+</body>
+</html>
