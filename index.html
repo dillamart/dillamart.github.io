@@ -191,12 +191,19 @@ $("grid").innerHTML=h||'<div class="empty">ምንም ዕቃ አልተገኘም�
 function cnt(){var n=0,t=0;for(var k in cart){n+=cart[k];t+=cart[k]*P[k][1]}return[n,t]}
 function bar(){var c=cnt();$("hn").textContent=c[0];$("bt").innerHTML=c[0]?c[0]+' ዕቃ · <b>'+fmt(c[1])+'</b>':'ካርት ባዶ ነው';$("bo").disabled=!c[0];$("bo").textContent=c[0]?'ካርት ይመልከቱ':'ትዕዛዝ ላክ'}
 function add(i){cart[i]=(cart[i]||0)+(qty[i]||1);qty[i]=1;save();bar();grid()}
+var ACC={"የኢትዮጵያ ንግድ ባንክ":"1000131789808","አዋሽ ባንክ":"013201175671000","ቴሌብር":"0926877902"};
+function acc(v){return ACC[v]?v+"፦ <b style=\"user-select:all\">"+ACC[v]+"</b><br>ስም፦ Wolde Kidan Banta Bunaro":""}
+var DF=100,F={};try{F=JSON.parse(localStorage.getItem("dm-form"))||{}}catch(e){}
+function esc(v){return String(v||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function fld(k,l,type){return '<input class="s" data-f="'+k+'" type="'+type+'" placeholder="'+l+'" aria-label="'+l+'" value="'+esc(F[k])+'" style="margin-bottom:8px">'}
+function fset(e){var k=e.target.dataset&&e.target.dataset.f;if(!k)return;F[k]=e.target.value;if(k=="y"&&$("acc"))$("acc").innerHTML=acc(F.y);try{localStorage.setItem("dm-form",JSON.stringify(F))}catch(x){}}
+document.addEventListener("input",fset);document.addEventListener("change",fset);
 function sheet(){
 var c=cnt(),h='<h2>🛒 ካርትዎ</h2>';
 if(!c[0]){h+='<div class="empty">ካርት ባዶ ነው። ዕቃ ይጨምሩ።</div><button class="b gh" data-x="1">ዝጋ</button>'}
 else{
 for(var k in cart){h+='<div class="it"><div class="t">'+P[k][0]+'<small>'+fmt(P[k][1])+'</small></div><button data-cm="'+k+'">−</button><b>'+cart[k]+'</b><button data-ca="'+k+'">+</button></div>'}
-h+='<div class="tot"><span>ድምር</span><span>'+fmt(c[1])+'</span></div><div class="sub" style="white-space:pre-line;margin:0 0 10px">'+$("fdl").textContent+'</div><div class="row"><button class="b gh" data-x="1">ዝጋ</button><button class="b add" data-send="1">በቴሌግራም ላክ</button></div>'}
+h+='<div class="sub">ዕቃዎች፦ '+fmt(c[1])+'<br>ማድረሻ (ዲላ)፦ '+fmt(DF)+'</div><div class="tot"><span>ጠቅላላ</span><span>'+fmt(c[1]+DF)+'</span></div>'+fld("n","ስም *","text")+fld("t","ስልክ ቁጥር * (09...)","tel")+fld("a","ሰፈር / አድራሻ *","text")+'<select class="s" data-f="y" aria-label="ክፍያ" style="margin-bottom:8px">'+["ዕቃው ሲደርስ","የኢትዮጵያ ንግድ ባንክ","አዋሽ ባንክ","ቴሌብር"].map(function(o){return '<option'+(F.y===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select><div class="sub" id="acc">'+acc(F.y)+'</div><div class="sub" id="fe" role="alert"></div><div class="row"><button class="b gh" data-x="1">ዝጋ</button><button class="b add" data-send="1">በቴሌግራም ላክ</button></div>'}
 $("box").innerHTML=h;$("sh").classList.add("on")
 }
 INFO={};
@@ -213,12 +220,14 @@ try{if(localStorage.getItem("dm-ib"))$("ib").style.display="none"}catch(e){}
 function inst(){if(dip){dip.prompt();dip=null;return}
 $("box").innerHTML='<div class="top"><button class="cl" data-x="1" aria-label="ዝጋ">✕</button></div><h2>📲 Dilla Martን በስልክዎ ይጫኑ</h2><div class="dd"><b>Android (Chrome):</b><br>1. ከላይ ቀኝ ያለውን ⋮ ምናሌ ይንኩ<br>2. "Install app" ወይም "Add to Home screen" ይምረጡ<br><br><b>iPhone (Safari):</b><br>1. ከታች ያለውን Share (⬆️) ይንኩ<br>2. "Add to Home Screen" ይምረጡ<br><br>💡 ይህን ገጽ በChrome ወይም በSafari ውስጥ ከፍተው ይጫኑ።</div><button class="b add" data-x="1">እሺ</button>';$("sh").classList.add("on")}
 var lastO="";
-function send(){var c=cnt(),m="ሰላም Dilla Mart፣ ትዕዛዝ እፈልጋለሁ:\n";
+function send(){var bad=!(F.n||"").trim()||!(F.a||"").trim()||!/^(\+?251|0)?[79]\d{8}$/.test((F.t||"").replace(/[\s-]/g,""));
+if(bad){$("fe").textContent="እባክዎ ስም፣ ትክክለኛ ስልክ ቁጥር እና አድራሻ ይሙሉ።";return}
+var c=cnt(),m="ሰላም Dilla Mart፣ ትዕዛዝ እፈልጋለሁ:\n";
 for(var k in cart)m+="• "+P[k][0]+" × "+cart[k]+" = "+fmt(P[k][1]*cart[k])+"\n";
-m+="ድምር: "+fmt(c[1]);lastO=m;
+m+="የዕቃ ድምር: "+fmt(c[1])+"\nማድረሻ: "+fmt(DF)+"\nጠቅላላ: "+fmt(c[1]+DF)+"\n\nስም: "+F.n.trim()+"\nስልክ: "+F.t.trim()+"\nአድራሻ: "+F.a.trim()+"\nክፍያ: "+(F.y||"ዕቃው ሲደርስ");lastO=m;
 try{navigator.clipboard.writeText(m)}catch(e){}
 var u="https://t.me/"+ST.order+"?text="+encodeURIComponent(m);
-$("box").innerHTML='<div class="top"><button class="cl" data-x="1" aria-label="ዝጋ">✕</button></div><h2>✈️ ወደ ቴሌግራም እየተላከ ነው...</h2><textarea id="ot" class="s" rows="7" readonly>'+m+'</textarea><a class="b add" id="tgl" style="text-align:center;text-decoration:none;display:block;margin-top:10px" href="'+u+'" target="_blank" rel="noopener">✈️ ቴሌግራም ክፈት</a><div class="sub" style="margin-top:10px">ቴሌግራም ካልተከፈተ ከላይ ያለውን አዝራር ይንኩ።</div>';
+$("box").innerHTML='<div class="top"><button class="cl" data-x="1" aria-label="ዝጋ">✕</button></div><h2>✈️ ወደ ቴሌግራም እየተላከ ነው...</h2><textarea id="ot" class="s" rows="7" readonly>'+esc(m)+'</textarea><a class="b add" id="tgl" style="text-align:center;text-decoration:none;display:block;margin-top:10px" href="'+u+'" target="_blank" rel="noopener">✈️ ቴሌግራም ክፈት</a><div class="sub" style="margin-top:10px">ቴሌግራም ካልተከፈተ ከላይ ያለውን አዝራር ይንኩ።</div>';
 document.getElementById("tgl").click()}
 function copyO(){var ok=" ✅ ተቀድቷል። አሁን ቴሌግራም ላይ ይለጥፉ።";
 function fail(){var t=$("ot");t.select();var r=false;try{r=document.execCommand("copy")}catch(e){}$("cm").textContent=r?ok:"ጽሑፉን ተጭነው ይቅዱ፣ ከዚያ ቴሌግራም ላይ ይለጥፉ።"}
