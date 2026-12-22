@@ -141,6 +141,9 @@ body::before{background:#1a2aa8}
 .bar{background:#fff;box-shadow:0 -2px 12px #0001}
 .p{box-shadow:0 1px 4px #0000000d}
 @media (prefers-reduced-motion:no-preference){.p .add:active{transform:scale(.97)}}
+.dimg img{width:100%!important;height:auto!important;max-height:60vh;object-fit:contain;background:#fff}
+.dimg{height:auto!important;aspect-ratio:auto!important;min-height:200px}
+.dd{white-space:pre-line;line-height:1.7}
 </style>
 </head>
 <body>
@@ -212,7 +215,7 @@ function descr(i){var I=INFO[i]||{};return I.d||DS[P[i][3]]||""}
 var DS={"Home":"✔ ለቤት አገልግሎት ተመራጭ ✔ ጠንካራ እና ዘላቂ ✔ ለመጠቀም ቀላል","Tools":"✔ ለሥራ እና ለጥገና ተመራጭ ✔ ጠንካራ ✔ ለመጠቀም ቀላል","Kitchen":"✔ ለኩሽና ተመራጭ ✔ ለማጽዳት ቀላል ✔ ዘላቂ","Lights":"✔ ለቤት ውበት እና ብርሃን ✔ ኃይል ቆጣቢ ✔ ለመጠቀም ቀላል","Baby":"✔ ለልጆች ተመራጭ ✔ ደህንነቱ የተጠበቀ ✔ ለማጽዳት ቀላል"};
 function showD(){var p=P[di],bg=[p[5],"#1a2622","#222b35"],h='<div class="top"><button class="cl" data-x="1" aria-label="ዝጋ">✕</button></div><div class="dimg" style="background:'+bg[dg]+'">'+pic(p,1)+'</div><div class="th">';
 if(!p[6])for(var k=0;k<3;k++)h+='<button class="'+(k==dg?'on':'')+'" data-dt="'+k+'" style="background:'+bg[k]+'">'+p[4]+'</button>';
-h+='</div><a class="vb" href="'+vlink(di)+'" target="_blank" rel="noopener">🎬 የዕቃውን ቄዲዮ ይመልከቱ (Watch Video)</a><div class="dn">'+p[0]+'</div><div class="dp">'+fmt(p[1])+(p[2]?'<s style="color:var(--mu);font-size:13px;font-weight:400;margin-left:8px">'+p[2]+'</s>':'')+'</div><div class="sb">'+(p[7]?'🟢 አለ (በመጋዘን ይገኛል)':'🔴 አልቋል')+'</div><div class="dh">📢 መግሐት</div><div class="dd">'+descr(di)+'</div><div class="dq"><button data-dm="1" aria-label="ቀንስ">−</button><span>'+dq+'</span><button data-dp="1" aria-label="ጨምር">+</button></div><div class="dt">ድምር ዋጋ: <b>'+fmt(p[1]*dq)+'</b></div><div class="row">'+(p[7]?'<button class="b add" data-dadd="1">ወደ ካርት</button><button class="b now" data-dnow="1">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>';
+h+='</div>'+((INFO[di]||{}).v?'<a class="vb" href="'+vlink(di)+'" target="_blank" rel="noopener">🎬 የዕቃውን ቪዲዮ ይመልከቱ (Watch Video)</a>':"")+'<div class="dn">'+p[0]+'</div><div class="dp">'+fmt(p[1])+(p[2]?'<s style="color:var(--mu);font-size:13px;font-weight:400;margin-left:8px">'+p[2]+'</s>':'')+'</div><div class="sb">'+(p[7]?'🟢 አለ (በመጋዘን ይገኛል)':'🔴 አልቋል')+'</div><div class="dh">📢 መግለጫ</div><div class="dd">'+descr(di)+'</div><div class="dq"><button data-dm="1" aria-label="ቀንስ">−</button><span>'+dq+'</span><button data-dp="1" aria-label="ጨምር">+</button></div><div class="dt">ድምር ዋጋ: <b>'+fmt(p[1]*dq)+'</b></div><div class="row">'+(p[7]?'<button class="b add" data-dadd="1">ወደ ካርት</button><button class="b now" data-dnow="1">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>';
 $("box").innerHTML=h;$("sh").classList.add("on")}
 function openD(i){di=i;dq=1;dg=0;showD()}
 var dip=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e});
