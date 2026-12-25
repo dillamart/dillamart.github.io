@@ -144,6 +144,9 @@ body::before{background:#1a2aa8}
 .dimg img{width:100%!important;height:auto!important;max-height:60vh;object-fit:contain;background:#fff}
 .dimg{height:auto!important;aspect-ratio:auto!important;min-height:200px}
 .dd{white-space:pre-line;line-height:1.7}
+.img{position:relative}.img img{position:absolute;inset:0}
+.q{margin-top:auto;padding:8px 0}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.p{min-width:0}.n{overflow-wrap:anywhere}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -173,7 +176,7 @@ body::before{background:#1a2aa8}
 <div class="sh" id="sh"><div class="box" id="box"></div></div>
 <script>
 var P=[],INFO,BN=[],ST={phone:"0926877902",order:"ORDER_WOLDE",channel:"dgebeya"},CATS=[["ሁሉም","All"]];
-function pic(p,b){return p[6]?'<img src="'+p[6]+'" alt="'+p[0]+'"'+(b?'':' loading="lazy"')+'>':p[4]}
+function pic(p,b){return p[6]?'<img src="'+p[6]+'" alt="'+esc(p[0])+'"'+(b?'':' loading="lazy"')+'>':p[4]}
 var cat="All",term="",qty={},cart={},bi=0,di=0,dq=1,dg=0;
 function $(i){return document.getElementById(i)}
 function fmt(n){return n.toLocaleString("en-US")+" ብር"}
@@ -266,13 +269,12 @@ $("qb").addEventListener("click",function(){$("q").blur();$("tabs").scrollIntoVi
 $("q").addEventListener("input",function(e){term=e.target.value.trim().toLowerCase();grid()});
 setInterval(function(){if(BN.length){bi=(bi+1)%BN.length;ban()}},4000);
 function applySettings(){var a=document.querySelectorAll("a");for(var i=0;i<a.length;i++){var h=a[i].getAttribute("href")||"";if(h.indexOf("ORDER_WOLDE")>-1)a[i].href="https://t.me/"+ST.order;else if(h.indexOf("t.me/dgebeya")>-1)a[i].href="https://t.me/"+ST.channel;else if(h.indexOf("tel:")==0)a[i].href="tel:"+ST.phone}}
-function init(D){ST=D.settings||ST;var seen={};
+function init(D){ST=D.settings||ST;if(ST.fee!=null)DF=+ST.fee;var seen={};
 D.products.forEach(function(x){P.push([x.n,x.p,x.o||0,x.c,"🛍️","#1f2a25",x.img||"",x.s===0||x.s===false?0:1,x.id]);var k=P.length-1;if(x.v||x.d)INFO[k]={v:x.v,d:x.d};if(x.f)BN.push(k);if(!seen[x.c]){seen[x.c]=1;CATS.push([x.c=="Lights"?"Lights & Humidifiers":x.c,x.c])}});
-try{var sv=JSON.parse(localStorage.getItem("dm-cart3")||"{}");P.forEach(function(p,k){if(sv[p[8]])cart[k]=sv[p[8]]})}catch(e){}
+try{var sv=JSON.parse(localStorage.getItem("dm-cart3")||"{}");P.forEach(function(p,k){if(sv[p[8]]&&p[7])cart[k]=sv[p[8]]})}catch(e){}
 $("ban").style.display=BN.length?"":"none";applySettings();if(ST.about)$("fab").textContent=ST.about;if(ST.address)$("fad").textContent=ST.address;if(ST.delivery)$("fdl").textContent=ST.delivery;ban();tabs();grid();bar()}
 fetch("products.json?v="+Date.now()).then(function(r){return r.json()}).then(init).catch(function(e){$("grid").innerHTML='<div class="empty">ምርቶችን መጫን አልተቻለም።<br><small>'+((e&&e.message)||e)+'</small><br><button class="b add" onclick="location.reload()" style="width:auto;padding:10px 18px;margin-top:10px">እንደገና ሞክር</button></div>'});
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
-<script>window.addEventListener("load",function(){fetch("products.json").then(function(r){return r.json()}).then(function(d){var q=d.products.map(function(p){return p.img}).filter(Boolean);function n(){var u=q.shift();if(!u)return;var m=new Image();m.onload=m.onerror=n;m.src=u}setTimeout(function(){n();n()},6000)}).catch(function(){})})</script>
 </body>
 </html>
