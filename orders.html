@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="am"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Dilla Mart · ትዕዛዞች</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f3f4f6;color:#111}
+header{background:#1a2aa6;color:#fff;padding:14px;font-weight:700}
+main{padding:12px;max-width:600px;margin:auto}
+input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #ccc;box-sizing:border-box}
+input{width:100%;margin-bottom:8px}button{background:#16a34a;color:#fff;border:0}
+.o{background:#fff;border-radius:10px;padding:12px;margin:10px 0}
+pre{white-space:pre-wrap;font:inherit;font-size:14px}a{color:#1a2aa6}
+</style></head><body>
+<header>📋 Dilla Mart · የትዕዛዝ ታሪክ</header>
+<main>
+<div id="login"><input id="key" type="password" placeholder="የይለፍ ቃል"><button id="go">ግባ</button></div>
+<p id="msg"></p>
+<div id="tools" hidden><button id="reload">🔄 አድስ</button> <button id="out">ውጣ</button></div>
+<div id="list"></div>
+</main>
+<script>
+var S=["አዲስ","ተረጋግጧል","ደርሷል","ተሰርዟል"],$=function(i){return document.getElementById(i)},key="";
+try{key=localStorage.getItem("dm-okey")||""}catch(e){}
+function el(t,x,c){var e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
+function api(method,body){return fetch("/api/orders",{method:method,headers:{"x-key":key},body:body&&JSON.stringify(body)}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
+function fail(s){$("msg").textContent=s==401?"የይለፍ ቃሉ ትክክል አይደለም።":s==503?"Cloudflare ላይ ADMIN_KEY ገና አልተቀመጠም።":s==429?"ብዙ ሙከራ ተደርጓል፤ ከ10 ደቂቃ በኋላ ይሞክሩ።":"አልተሳካም፤ ኢንተርኔትዎን ያረጋግጡ።"}
+function load(){$("msg").textContent="እየጫነ ነው…";api("GET").then(function(a){
+try{localStorage.setItem("dm-okey",key)}catch(e){}
+$("login").hidden=true;$("tools").hidden=false;$("msg").textContent=a.length?a.length+" ትዕዛዞች":"ገና ትዕዛዝ የለም።";$("list").textContent="";
+a.forEach(function(o){var d=el("div","","o");
+d.appendChild(el("b",o.name+" · "+o.total.toLocaleString()+" ብር"));
+d.appendChild(el("div",new Date(o.at).toLocaleString()));
+var l=el("a","📞 "+o.phone);l.href="tel:"+o.phone.replace(/[^+\d]/g,"");d.appendChild(l);
+d.appendChild(el("pre",o.text));
+var s=el("select");S.forEach(function(x){s.appendChild(el("option",x))});s.value=o.status;
+s.onchange=function(){api("PATCH",{id:o.id,status:s.value}).then(function(){$("msg").textContent="ተቀምጧል ✅"},fail)};
+d.appendChild(s);$("list").appendChild(d)})}).catch(fail)}
+$("go").onclick=function(){key=$("key").value.trim();load()};
+$("reload").onclick=load;
+$("out").onclick=function(){try{localStorage.removeItem("dm-okey")}catch(e){}location.reload()};
+if(key)load();
+</script></body></html>

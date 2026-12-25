@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="am">
 <head>
+<script>if(location.hostname==="dillamart.github.io")location.replace("https://dillamart.woldekidan426.workers.dev")</script>
 <meta charset="utf-8">
 <title>Dilla Mart</title>
 <meta name="claude:search" content="Dilla Mart is a mobile online shop for home, kitchen, tools, lights and baby items priced in Birr. Visitors browse a two-column product grid, search and filter by category, pick a quantity, add to cart or order now, and send the order by Telegram. Dark theme with green buttons, in Amharic.">
@@ -235,6 +236,7 @@ var c=cnt(),m="ሰላም Dilla Mart፣ ትዕዛዝ እፈልጋለሁ:\n";
 for(var k in cart)m+="• "+P[k][0]+" × "+cart[k]+" = "+fmt(P[k][1]*cart[k])+"\n";
 m+="የዕቃ ድምር: "+fmt(c[1])+"\nማድረሻ: "+fmt(DF)+"\nጠቅላላ: "+fmt(c[1]+DF)+"\n\nስም: "+F.n.trim()+"\nስልክ: "+F.t.trim()+"\nአድራሻ: "+F.a.trim()+"\nክፍያ: "+(F.y||"ዕቃው ሲደርስ");lastO=m;
 try{navigator.clipboard.writeText(m)}catch(e){}
+try{fetch("/api/orders",{method:"POST",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify({name:F.n,phone:F.t,address:F.a,pay:F.y||"ዕቃው ሲደርስ",total:c[1]+DF,text:m})}).catch(function(){})}catch(e){}
 var u="https://t.me/"+ST.order+"?text="+encodeURIComponent(m);
 $("box").innerHTML='<div class="top"><button class="cl" data-x="1" aria-label="ዝጋ">✕</button></div><h2>✈️ ወደ ቴሌግራም እየተላከ ነው...</h2><textarea id="ot" class="s" rows="7" readonly>'+esc(m)+'</textarea><a class="b add" id="tgl" style="text-align:center;text-decoration:none;display:block;margin-top:10px" href="'+u+'" target="_blank" rel="noopener">✈️ ቴሌግራም ክፈት</a><div class="sub" style="margin-top:10px">ቴሌግራም ካልተከፈተ ከላይ ያለውን አዝራር ይንኩ።</div>';
 document.getElementById("tgl").click()}
