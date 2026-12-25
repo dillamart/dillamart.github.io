@@ -34,7 +34,7 @@ export class Orders {
       const s = (v, n) => String(v || "").trim().slice(0, n);
       const o = { name: s(body.name, 80), phone: s(body.phone, 20), address: s(body.address, 200), pay: s(body.pay, 60), text: s(body.text, 3000), total: Number(body.total) || 0 };
       o.items = (Array.isArray(body.items) ? body.items : []).slice(0, 50)
-        .map(i => ({ id: String(i && i.id).slice(0, 40), q: Math.min(999, Math.max(1, Math.floor(i && i.q) || 1)) }));
+        .map(i => ({ id: String(i && i.id).slice(0, 80), q: Math.min(999, Math.max(1, Math.floor(i && i.q) || 1)) }));
       if (!o.name || !o.phone || !o.address || !o.text) return json({ error: "missing" }, 400);
       if (this.limited("post:" + ip, 30)) return json({ error: "too many" }, 429);
       const last = [...(await this.db.list({ prefix: "o:", reverse: true, limit: 20 })).values()];
@@ -51,7 +51,7 @@ export class Orders {
       return this.limited("bad:" + ip, 10) ? json({ error: "too many" }, 429) : json({ error: "wrong key" }, 401);
     }
     if (isStock) {
-      const n = Number(body.n), id = String(body.id || "").slice(0, 40);
+      const n = Number(body.n), id = String(body.id || "").slice(0, 80);
       if (req.method !== "PATCH" || !id) return json({ error: "bad request" }, 400);
       const stock = (await this.db.get("stock")) || {};
       if (body.n === "" || !Number.isFinite(n)) delete stock[id];

@@ -191,16 +191,20 @@ function tabs(){$("tabs").innerHTML=CATS.map(function(c){return'<button class="'
 function grid(){
 var h="";
 P.forEach(function(p,i){
+if(p[11])return;
 if(cat!="All"&&p[3]!=cat)return;
 if(term&&p[0].toLowerCase().indexOf(term)<0)return;
 var q=qty[i]||1,off=p[2]?Math.round((1-p[1]/p[2])*100):0;
-h+='<div class="p">'+(off?'<span class="off">-'+off+'%</span>':'')+'<div class="img" data-d="'+i+'" style="background:'+p[5]+'">'+pic(p)+'</div><div class="n" data-d="'+i+'">'+p[0]+'</div><div class="st'+(p[7]?'':' no')+'">'+(p[7]?'አለ':'አልቋል')+'</div><div class="pr">'+fmt(p[1])+(p[2]?'<s>'+p[2]+'</s>':'')+'</div><div class="q"><button data-m="'+i+'" aria-label="ቀንስ">−</button><span>'+q+'</span><button data-a="'+i+'" aria-label="ጨምር">+</button></div>'+(p[7]?'<button class="b add" data-add="'+i+'">ወደ ካርት</button><button class="b now" data-now="'+i+'">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>'
+h+='<div class="p">'+(off?'<span class="off">-'+off+'%</span>':'')+'<div class="img" data-d="'+i+'" style="background:'+p[5]+'">'+pic(p)+'</div><div class="n" data-d="'+i+'">'+p[0]+'</div><div class="st'+(p[7]?'':' no')+'">'+(p[7]?'አለ':'አልቋል')+'</div><div class="pr">'+(p[12]?'ከ ':'')+fmt(p[12]?Math.min.apply(null,p[12].map(function(v){return P[v][1]})):p[1])+(p[2]?'<s>'+p[2]+'</s>':'')+'</div><div class="q"><button data-m="'+i+'" aria-label="ቀንስ">−</button><span>'+q+'</span><button data-a="'+i+'" aria-label="ጨምር">+</button></div>'+(p[7]&&p[12]?'<button class="b add" data-d="'+i+'">ምርጫ ይምረጡ</button>':p[7]?'<button class="b add" data-add="'+i+'">ወደ ካርት</button><button class="b now" data-now="'+i+'">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>'
 });
 $("grid").innerHTML=h||'<div class="empty">ምንም ዕቃ አልተገኘም። ሌላ ቃል ይሞክሩ።</div>'
 }
 function cnt(){var n=0,t=0;for(var k in cart){n+=cart[k];t+=cart[k]*P[k][1]}return[n,t]}
 function bar(){var c=cnt();$("hn").textContent=c[0];$("bt").innerHTML=c[0]?c[0]+' ዕቃ · <b>'+fmt(c[1])+'</b>':'ካርት ባዶ ነው';$("bo").disabled=!c[0];$("bo").textContent=c[0]?'ካርት ይመልከቱ':'ትዕዛዝ ላክ'}
-function add(i){cart[i]=(cart[i]||0)+(qty[i]||1);qty[i]=1;save();bar();grid()}
+function base(i){return P[i][9]||P[i][8]}
+function room(i){var s=P[i][10];if(s===undefined)return Infinity;for(var k in cart)if(base(k)===base(i))s-=cart[k];return Math.max(0,s)}
+function put(i,n){var r=room(i);if(n>r){alert("ያለው "+P[i][10]+" ብቻ ነው።");n=r}if(n>0)cart[i]=(cart[i]||0)+n;return n>0}
+function add(i){var ok=put(i,qty[i]||1);qty[i]=1;save();bar();grid();return ok}
 var ACC={"የኢትዮጵያ ንግድ ባንክ":"1000131789808","አዋሽ ባንክ":"013201175671000","ቴሌብር":"0926877902"};
 function acc(v){return ACC[v]?v+"፦ <b style=\"user-select:all\">"+ACC[v]+"</b><br>ስም፦ Wolde Kidan Banta Bunaro":""}
 var DF=100,F={};try{F=JSON.parse(localStorage.getItem("dm-form"))||{}}catch(e){}
@@ -220,11 +224,15 @@ INFO={};
 function vlink(i){var I=INFO[i]||{};return I.v||"https://t.me/"+ST.order}
 function descr(i){var I=INFO[i]||{};return I.d||DS[P[i][3]]||""}
 var DS={"Home":"✔ ለቤት አገልግሎት ተመራጭ ✔ ጠንካራ እና ዘላቂ ✔ ለመጠቀም ቀላል","Tools":"✔ ለሥራ እና ለጥገና ተመራጭ ✔ ጠንካራ ✔ ለመጠቀም ቀላል","Kitchen":"✔ ለኩሽና ተመራጭ ✔ ለማጽዳት ቀላል ✔ ዘላቂ","Lights":"✔ ለቤት ውበት እና ብርሃን ✔ ኃይል ቆጣቢ ✔ ለመጠቀም ቀላል","Baby":"✔ ለልጆች ተመራጭ ✔ ደህንነቱ የተጠበቀ ✔ ለማጽዳት ቀላል"};
+function pick(){var p=P[di];return p[12]?p[12][ds*(p[14].length||1)+dk]:di}
+function opts(p){if(!p[12])return"";var h="";if(p[13].length)h+='<select class="s" id="ds" aria-label="መጠን" style="margin-bottom:8px">'+p[13].map(function(o,n){return'<option value="'+n+'"'+(n==ds?' selected':'')+'>'+esc(o.n)+' — '+fmt(o.p)+(P[p[12][n*(p[14].length||1)]][7]?'':' (አልቋል)')+'</option>'}).join("")+'</select>';if(p[14].length)h+='<select class="s" id="dk" aria-label="ከለር" style="margin-bottom:8px">'+p[14].map(function(c,n){return'<option value="'+n+'"'+(n==dk?' selected':'')+'>ከለር፦ '+esc(c)+'</option>'}).join("")+'</select>';return h}
 function showD(){var p=P[di],bg=[p[5],"#1a2622","#222b35"],h='<div class="top"><button class="cl" data-x="1" aria-label="ዝጋ">✕</button></div><div class="dimg" style="background:'+bg[dg]+'">'+pic(p,1)+'</div><div class="th">';
 if(!p[6])for(var k=0;k<3;k++)h+='<button class="'+(k==dg?'on':'')+'" data-dt="'+k+'" style="background:'+bg[k]+'">'+p[4]+'</button>';
-h+='</div>'+((INFO[di]||{}).v?'<a class="vb" href="'+vlink(di)+'" target="_blank" rel="noopener">🎬 የዕቃውን ቪዲዮ ይመልከቱ (Watch Video)</a>':"")+'<div class="dn">'+p[0]+'</div><div class="dp">'+fmt(p[1])+(p[2]?'<s style="color:var(--mu);font-size:13px;font-weight:400;margin-left:8px">'+p[2]+'</s>':'')+'</div><div class="sb">'+(p[7]?'🟢 አለ (በመጋዘን ይገኛል)':'🔴 አልቋል')+'</div><div class="dh">📢 መግለጫ</div><div class="dd">'+descr(di)+'</div><div class="dq"><button data-dm="1" aria-label="ቀንስ">−</button><span>'+dq+'</span><button data-dp="1" aria-label="ጨምር">+</button></div><div class="dt">ድምር ዋጋ: <b>'+fmt(p[1]*dq)+'</b></div><div class="row">'+(p[7]?'<button class="b add" data-dadd="1">ወደ ካርት</button><button class="b now" data-dnow="1">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>';
+h+='</div>'+((INFO[di]||{}).v?'<a class="vb" href="'+vlink(di)+'" target="_blank" rel="noopener">🎬 የዕቃውን ቪዲዮ ይመልከቱ (Watch Video)</a>':"")+'<div class="dn">'+p[0]+'</div><div class="dp">'+fmt(P[pick()][1])+(p[2]?'<s style="color:var(--mu);font-size:13px;font-weight:400;margin-left:8px">'+p[2]+'</s>':'')+'</div><div class="sb">'+(P[pick()][7]?'🟢 አለ (በመጋዘን ይገኛል)':'🔴 አልቋል')+'</div><div class="dh">📢 መግለጫ</div><div class="dd">'+descr(di)+'</div>'+opts(p)+'<div class="dq"><button data-dm="1" aria-label="ቀንስ">−</button><span>'+dq+'</span><button data-dp="1" aria-label="ጨምር">+</button></div><div class="dt">ድምር ዋጋ: <b>'+fmt(P[pick()][1]*dq)+'</b></div><div class="row">'+(P[pick()][7]?'<button class="b add" data-dadd="1">ወደ ካርት</button><button class="b now" data-dnow="1">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>';
 $("box").innerHTML=h;$("sh").classList.add("on")}
-function openD(i){di=i;dq=1;dg=0;showD()}
+var ds=0,dk=0;
+function openD(i){di=i;dq=1;dg=0;ds=0;dk=0;showD()}
+document.addEventListener("change",function(e){if(e.target.id=="ds"){ds=+e.target.value;showD()}else if(e.target.id=="dk"){dk=+e.target.value;showD()}});
 var dip=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e});
 try{if(localStorage.getItem("dm-ib"))$("ib").style.display="none"}catch(e){}
 function inst(){if(dip){dip.prompt();dip=null;return}
@@ -236,7 +244,7 @@ var c=cnt(),m="ሰላም Dilla Mart፣ ትዕዛዝ እፈልጋለሁ:\n";
 for(var k in cart)m+="• "+P[k][0]+" × "+cart[k]+" = "+fmt(P[k][1]*cart[k])+"\n";
 m+="የዕቃ ድምር: "+fmt(c[1])+"\nማድረሻ: "+fmt(DF)+"\nጠቅላላ: "+fmt(c[1]+DF)+"\n\nስም: "+F.n.trim()+"\nስልክ: "+F.t.trim()+"\nአድራሻ: "+F.a.trim()+"\nክፍያ: "+(F.y||"ዕቃው ሲደርስ");lastO=m;
 try{navigator.clipboard.writeText(m)}catch(e){}
-try{fetch("/api/orders",{method:"POST",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify({name:F.n,phone:F.t,address:F.a,pay:F.y||"ዕቃው ሲደርስ",total:c[1]+DF,text:m,items:Object.keys(cart).map(function(k){return{id:P[k][8],q:cart[k]}})})}).catch(function(){})}catch(e){}
+try{fetch("/api/orders",{method:"POST",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify({name:F.n,phone:F.t,address:F.a,pay:F.y||"ዕቃው ሲደርስ",total:c[1]+DF,text:m,items:Object.keys(cart).map(function(k){return{id:base(k),q:cart[k]}})})}).catch(function(){})}catch(e){}
 var u="https://t.me/"+ST.order+"?text="+encodeURIComponent(m);
 $("box").innerHTML='<div class="top"><button class="cl" data-x="1" aria-label="ዝጋ">✕</button></div><h2>✈️ ወደ ቴሌግራም እየተላከ ነው...</h2><textarea id="ot" class="s" rows="7" readonly>'+esc(m)+'</textarea><a class="b add" id="tgl" style="text-align:center;text-decoration:none;display:block;margin-top:10px" href="'+u+'" target="_blank" rel="noopener">✈️ ቴሌግራም ክፈት</a><div class="sub" style="margin-top:10px">ቴሌግራም ካልተከፈተ ከላይ ያለውን አዝራር ይንኩ።</div>';
 document.getElementById("tgl").click()}
@@ -252,14 +260,14 @@ else if(d.d!==undefined)openD(+d.d)
 else if(d.dt!==undefined){dg=+d.dt;showD()}
 else if(d.dm!==undefined){dq=Math.max(1,dq-1);showD()}
 else if(d.dp!==undefined){dq++;showD()}
-else if(d.dadd!==undefined){cart[di]=(cart[di]||0)+dq;save();bar();$("sh").classList.remove("on")}
-else if(d.dnow!==undefined){cart[di]=(cart[di]||0)+dq;save();bar();sheet()}
+else if(d.dadd!==undefined){if(put(pick(),dq)){save();bar();$("sh").classList.remove("on")}}
+else if(d.dnow!==undefined){if(put(pick(),dq)){save();bar();sheet()}}
 else if(d.m!==undefined){var i=d.m;qty[i]=Math.max(1,(qty[i]||1)-1);grid()}
-else if(d.a!==undefined){var j=d.a;qty[j]=(qty[j]||1)+1;grid()}
+else if(d.a!==undefined){var j=d.a;qty[j]=Math.min((qty[j]||1)+1,Math.max(1,room(j)));grid()}
 else if(d.add!==undefined)add(d.add)
-else if(d.now!==undefined){add(d.now);sheet()}
+else if(d.now!==undefined){if(add(d.now))sheet()}
 else if(d.cm!==undefined){cart[d.cm]--;if(cart[d.cm]<1)delete cart[d.cm];save();bar();sheet();grid()}
-else if(d.ca!==undefined){cart[d.ca]++;save();bar();sheet()}
+else if(d.ca!==undefined){put(d.ca,1);save();bar();sheet()}
 else if(d.x||t.id=="sh"){$("sh").classList.remove("on")}
 else if(d.send)send()
 else if(d.copy)copyO()
@@ -272,10 +280,11 @@ $("q").addEventListener("input",function(e){term=e.target.value.trim().toLowerCa
 setInterval(function(){if(BN.length){bi=(bi+1)%BN.length;ban()}},4000);
 function applySettings(){var a=document.querySelectorAll("a");for(var i=0;i<a.length;i++){var h=a[i].getAttribute("href")||"";if(h.indexOf("ORDER_WOLDE")>-1)a[i].href="https://t.me/"+ST.order;else if(h.indexOf("t.me/dgebeya")>-1)a[i].href="https://t.me/"+ST.channel;else if(h.indexOf("tel:")==0)a[i].href="tel:"+ST.phone}}
 function init(D){ST=D.settings||ST;if(ST.fee!=null)DF=+ST.fee;var seen={};
-D.products.forEach(function(x){P.push([x.n,x.p,x.o||0,x.c,"🛍️","#1f2a25",x.img||"",x.s===0||x.s===false?0:1,x.id]);var k=P.length-1;if(x.v||x.d)INFO[k]={v:x.v,d:x.d};if(x.f)BN.push(k);if(!seen[x.c]){seen[x.c]=1;CATS.push([x.c=="Lights"?"Lights & Humidifiers":x.c,x.c])}});
-try{var sv=JSON.parse(localStorage.getItem("dm-cart3")||"{}");P.forEach(function(p,k){if(sv[p[8]]&&p[7])cart[k]=sv[p[8]]})}catch(e){}
+D.products.forEach(function(x){P.push([x.n,x.p,x.o||0,x.c,"🛍️","#1f2a25",x.img||"",x.s===0||x.s===false?0:1,x.id]);var k=P.length-1;if(x.v||x.d)INFO[k]={v:x.v,d:x.d};if(x.f)BN.push(k);if(!seen[x.c]){seen[x.c]=1;CATS.push([x.c=="Lights"?"Lights & Humidifiers":x.c,x.c])}
+var O=x.opts||[],C=x.colors||[];if(O.length||C.length){var main=P[k];main[12]=[];main[13]=O;main[14]=C;(O.length?O:[{n:"",p:x.p}]).forEach(function(o){(C.length?C:[""]).forEach(function(c){var v=main.slice(0,9),t=[o.n,c].filter(Boolean).join(", ");v[0]=x.n+" ("+t+")";v[1]=o.p;v[2]=0;v[8]=x.id+"|"+o.n+"|"+c;v[9]=o.n?x.id+"|"+o.n:x.id;v[11]=1;main[12].push(P.length);if(INFO[k])INFO[P.length]=INFO[k];P.push(v)})})}});
+try{var sv=JSON.parse(localStorage.getItem("dm-cart3")||"{}");P.forEach(function(p,k){if(sv[p[8]]&&p[7]&&!p[12])cart[k]=sv[p[8]]})}catch(e){}
 $("ban").style.display=BN.length?"":"none";applySettings();if(ST.about)$("fab").textContent=ST.about;if(ST.address)$("fad").textContent=ST.address;if(ST.delivery)$("fdl").textContent=ST.delivery;ban();tabs();grid();bar();stock()}
-function stock(){fetch("/api/stock").then(function(r){return r.json()}).then(function(s){P.forEach(function(p,i){if(s[p[8]]!==undefined&&s[p[8]]<=0){p[7]=0;delete cart[i]}});bar();grid()}).catch(function(){})}
+function stock(){fetch("/api/stock").then(function(r){return r.json()}).then(function(s){P.forEach(function(p,i){var n=s[base(i)];if(n===undefined)return;p[10]=n;if(n<=0){p[7]=0;delete cart[i]}});P.forEach(function(p){if(p[12])p[7]=p[12].some(function(v){return P[v][7]})?1:0});for(var k in cart){var over=cart[k]+room(k)-P[k][10];if(room(k)===0){var t=0;for(var j in cart)if(base(j)===base(k))t+=cart[j];over=t-P[k][10];if(over>0){cart[k]-=Math.min(over,cart[k]);if(!cart[k])delete cart[k]}}}save();bar();grid()}).catch(function(){})}
 fetch("products.json?v="+Date.now()).then(function(r){return r.json()}).then(init).catch(function(e){$("grid").innerHTML='<div class="empty">ምርቶችን መጫን አልተቻለም።<br><small>'+((e&&e.message)||e)+'</small><br><button class="b add" onclick="location.reload()" style="width:auto;padding:10px 18px;margin-top:10px">እንደገና ሞክር</button></div>'});
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>

@@ -35,9 +35,10 @@ var s=el("select");S.forEach(function(x){s.appendChild(el("option",x))});s.value
 s.onchange=function(){api("PATCH",{id:o.id,status:s.value}).then(function(){$("msg").textContent="ተቀምጧል ✅";loadStock()},fail)};
 d.appendChild(s);$("list").appendChild(d)})}).catch(fail)}
 var PR=[],ST={};
-function loadStock(){Promise.all([fetch("products.json?v="+Date.now()).then(function(r){return r.json()}),fetch("/api/stock",{cache:"no-store"}).then(function(r){return r.json()})]).then(function(a){PR=a[0].products;ST=a[1];showStock()}).catch(fail)}
+function loadStock(){Promise.all([fetch("products.json?v="+Date.now()).then(function(r){return r.json()}),fetch("/api/stock",{cache:"no-store"}).then(function(r){return r.json()})]).then(function(a){PR=[];a[0].products.forEach(function(p){if(p.opts&&p.opts.length)p.opts.forEach(function(o){PR.push({id:p.id+"|"+o.n,n:p.n+" ("+o.n+")"})});else PR.push(p)});ST=a[1];showStock()}).catch(fail)}
+function rows(){var r=[];PR.forEach(function(p){if(p.opts&&p.opts.length)p.opts.forEach(function(s){r.push({id:p.id+"|"+s.n,n:p.n+" ("+s.n+")"})});else r.push({id:p.id,n:p.n})});return r}
 function showStock(){var t=$("find").value.trim().toLowerCase(),box=$("items");box.textContent="";
-PR.filter(function(p){return t?p.n.toLowerCase().indexOf(t)>-1:ST[p.id]!==undefined}).slice(0,30).forEach(function(p){var d=el("div","","o");d.appendChild(el("div",p.n));
+rows().filter(function(p){return t?p.n.toLowerCase().indexOf(t)>-1:ST[p.id]!==undefined}).slice(0,30).forEach(function(p){var d=el("div","","o");d.appendChild(el("div",p.n));
 var i=el("input");i.type="number";i.min="0";i.placeholder="ስንት አለ?";if(ST[p.id]!==undefined)i.value=ST[p.id];
 var b=el("button","አስቀምጥ");b.onclick=function(){fetch("/api/stock",{method:"PATCH",headers:{"x-key":key},body:JSON.stringify({id:p.id,n:i.value})}).then(function(r){if(!r.ok)throw r.status;if(i.value==="")delete ST[p.id];else ST[p.id]=Math.max(0,Math.floor(i.value));$("msg").textContent="ተቀምጧል ✅: "+p.n}).catch(fail)};
 d.appendChild(i);d.appendChild(b);box.appendChild(d)})}
