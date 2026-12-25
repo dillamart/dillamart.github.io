@@ -15,6 +15,7 @@ pre{white-space:pre-wrap;font:inherit;font-size:14px}a{color:#1a2aa6}
 <p id="msg"></p>
 <div id="tools" hidden><button id="reload">🔄 አድስ</button> <button id="out">ውጣ</button></div>
 <div id="list"></div>
+<div id="stock" hidden><h3>📦 የዕቃ ብዛት</h3><input id="find" placeholder="🔍 የዕቃ ስም ይጻፉ"><div id="items"></div></div>
 </main>
 <script>
 var S=["አዲስ","ተረጋግጧል","ደርሷል","ተሰርዟል"],$=function(i){return document.getElementById(i)},key="";
@@ -24,15 +25,23 @@ function api(method,body){return fetch("/api/orders",{method:method,headers:{"x-
 function fail(s){$("msg").textContent=s==401?"የይለፍ ቃሉ ትክክል አይደለም።":s==503?"Cloudflare ላይ ADMIN_KEY ገና አልተቀመጠም።":s==429?"ብዙ ሙከራ ተደርጓል፤ ከ10 ደቂቃ በኋላ ይሞክሩ።":"አልተሳካም፤ ኢንተርኔትዎን ያረጋግጡ።"}
 function load(){$("msg").textContent="እየጫነ ነው…";api("GET").then(function(a){
 try{localStorage.setItem("dm-okey",key)}catch(e){}
-$("login").hidden=true;$("tools").hidden=false;$("msg").textContent=a.length?a.length+" ትዕዛዞች":"ገና ትዕዛዝ የለም።";$("list").textContent="";
+$("login").hidden=true;$("stock").hidden=false;loadStock();$("tools").hidden=false;$("msg").textContent=a.length?a.length+" ትዕዛዞች":"ገና ትዕዛዝ የለም።";$("list").textContent="";
 a.forEach(function(o){var d=el("div","","o");
 d.appendChild(el("b",o.name+" · "+o.total.toLocaleString()+" ብር"));
 d.appendChild(el("div",new Date(o.at).toLocaleString()));
 var l=el("a","📞 "+o.phone);l.href="tel:"+o.phone.replace(/[^+\d]/g,"");d.appendChild(l);
 d.appendChild(el("pre",o.text));
 var s=el("select");S.forEach(function(x){s.appendChild(el("option",x))});s.value=o.status;
-s.onchange=function(){api("PATCH",{id:o.id,status:s.value}).then(function(){$("msg").textContent="ተቀምጧል ✅"},fail)};
+s.onchange=function(){api("PATCH",{id:o.id,status:s.value}).then(function(){$("msg").textContent="ተቀምጧል ✅";loadStock()},fail)};
 d.appendChild(s);$("list").appendChild(d)})}).catch(fail)}
+var PR=[],ST={};
+function loadStock(){Promise.all([fetch("products.json?v="+Date.now()).then(function(r){return r.json()}),fetch("/api/stock",{cache:"no-store"}).then(function(r){return r.json()})]).then(function(a){PR=a[0].products;ST=a[1];showStock()}).catch(fail)}
+function showStock(){var t=$("find").value.trim().toLowerCase(),box=$("items");box.textContent="";
+PR.filter(function(p){return t?p.n.toLowerCase().indexOf(t)>-1:ST[p.id]!==undefined}).slice(0,30).forEach(function(p){var d=el("div","","o");d.appendChild(el("div",p.n));
+var i=el("input");i.type="number";i.min="0";i.placeholder="ስንት አለ?";if(ST[p.id]!==undefined)i.value=ST[p.id];
+var b=el("button","አስቀምጥ");b.onclick=function(){fetch("/api/stock",{method:"PATCH",headers:{"x-key":key},body:JSON.stringify({id:p.id,n:i.value})}).then(function(r){if(!r.ok)throw r.status;if(i.value==="")delete ST[p.id];else ST[p.id]=Math.max(0,Math.floor(i.value));$("msg").textContent="ተቀምጧል ✅: "+p.n}).catch(fail)};
+d.appendChild(i);d.appendChild(b);box.appendChild(d)})}
+$("find").oninput=showStock;
 $("go").onclick=function(){key=$("key").value.trim();load()};
 $("reload").onclick=load;
 $("out").onclick=function(){try{localStorage.removeItem("dm-okey")}catch(e){}location.reload()};
