@@ -47,9 +47,9 @@ $("bx").innerHTML='<h3>'+(i<0?'አዲስ ዕቃ':'ዕቃ አስተካክል')+'<
 $("ff").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var m=new Image();m.onload=function(){var s=Math.min(1,500/Math.max(m.width,m.height)),c=document.createElement("canvas");c.width=m.width*s;c.height=m.height*s;c.getContext("2d").drawImage(m,0,0,c.width,c.height);img=c.toDataURL("image/jpeg",.72);$("pv").src=img};m.src=r.result};r.readAsDataURL(f)};
 $("fx").onclick=function(){$("m").classList.remove("on")};
 if($("fr"))$("fr").onclick=function(){if(confirm("ይህ ዕቃ ይጥፋ?")){D.products.splice(cur,1);dirty=true;$("m").classList.remove("on");render()}};
-$("fk").onclick=function(){var n=$("fn").value.trim(),pr=+$("fp").value;if(!n||!pr){alert("ስም እና ዋጋ ያስገቡ");return}
+$("fk").onclick=function(){var n=$("fn").value.trim(),pr=+$("fp").value||+((($("fz").value.match(/(?:[=:]|\s)\s*(\d[\d,]*)\s*(?:ብር|birr?)?\s*$/im)||[])[1])||"").replace(/,/g,"");if(!n||!pr){alert("ስም እና ዋጋ ያስገቡ");return}
 var k=function(t){return t.toLowerCase().replace(/\s+/g," ").trim()};if(D.products.some(function(q,j){return j!==i&&k(q.n)===k(n)})){alert("በዚህ ስም የተመዘገበ ዕቃ አለ። ስሙን ይቀይሩ ወይም ያለውን ያስተካክሉ።");return}
-var oz=[],bad=$("fz").value.split("\n").some(function(l){if(!l.trim())return false;var m=l.match(/^(.*\S)\s*[=:]\s*([\d,]+)\s*(ብር|birr?)?\s*$/i);if(!m)return true;oz.push({n:m[1].replace(/\|/g,"/").trim(),p:+m[2].replace(/,/g,"")});return false});
+var oz=[],bad=$("fz").value.split("\n").some(function(l){if(!l.trim())return false;var m=l.match(/^(.*?[^\s=:])(?:\s*[=:]\s*|\s+)(\d[\d,]*)\s*(ብር|birr?)?\s*$/i);if(!m)return true;oz.push({n:m[1].replace(/\|/g,"/").trim(),p:+m[2].replace(/,/g,"")});return false});
 if(bad){alert("መጠንና ዋጋ እንዲህ ይጻፉ፦ 200g = 8000");return}
 var cz=$("fk2").value.split(/[,፣]/).map(function(c){return c.replace(/\|/g,"/").trim()}).filter(Boolean);
 var x={opts:oz,colors:cz,id:i<0?"p"+Date.now():p.id,n:n,p:pr,o:+$("fo").value||0,c:$("fc").value.trim()||"Home",img:img,v:$("fv").value.trim(),d:$("fd").value.trim(),s:$("fs").checked?1:0,f:$("ft").checked?1:0};
