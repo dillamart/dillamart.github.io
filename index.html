@@ -253,7 +253,8 @@ for(var k in cart)m+="• "+P[k][0]+" × "+cart[k]+" = "+fmt(P[k][1]*cart[k])+"\
 m+="የዕቃ ድምር: "+fmt(c[1])+"\nማድረሻ: "+fmt(DF)+"\nጠቅላላ: "+fmt(c[1]+DF)+"\n\nስም: "+F.n.trim()+"\nስልክ: "+F.t.trim()+"\nአድራሻ: "+F.a.trim()+"\nክፍያ: "+(F.y||"ዕቃው ሲደርስ");lastO=m;
 try{navigator.clipboard.writeText(m)}catch(e){}
 var ref=Array.from(crypto.getRandomValues(new Uint8Array(12)),function(b){return("0"+b.toString(16)).slice(-2)}).join("");saveRef(ref);
-try{fetch("/api/orders",{method:"POST",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify({ref:ref,name:F.n,phone:F.t,address:F.a,pay:F.y||"ዕቃው ሲደርስ",total:c[1]+DF,text:m,items:Object.keys(cart).map(function(k){return{id:base(k),q:cart[k]}})})}).catch(function(){})}catch(e){}
+var sent=Object.assign({},cart);
+try{fetch("/api/orders",{method:"POST",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify({ref:ref,name:F.n,phone:F.t,address:F.a,pay:F.y||"ዕቃው ሲደርስ",total:c[1]+DF,text:m,items:Object.keys(cart).map(function(k){return{id:base(k),q:cart[k]}})})}).then(function(r){if(!r.ok)return;for(var k in sent){cart[k]=(cart[k]||0)-sent[k];if(cart[k]<=0)delete cart[k]}save();bar();grid()}).catch(function(){})}catch(e){}
 var u="https://t.me/"+ST.order+"?text="+encodeURIComponent(m);
 $("box").innerHTML='<div class="top"><button class="cl" data-x="1" aria-label="ዝጋ">✕</button></div><h2>✈️ ወደ ቴሌግራም እየተላከ ነው...</h2><textarea id="ot" class="s" rows="7" readonly>'+esc(m)+'</textarea><a class="b add" id="tgl" style="text-align:center;text-decoration:none;display:block;margin-top:10px" href="'+u+'" target="_blank" rel="noopener">✈️ ቴሌግራም ክፈት</a><div class="sub" style="margin-top:10px">ቴሌግራም ካልተከፈተ ከላይ ያለውን አዝራር ይንኩ።</div>';
 document.getElementById("tgl").click()}
