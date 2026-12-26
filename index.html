@@ -236,7 +236,7 @@ function pick(){var p=P[di];return p[12]?p[12][ds*(p[14].length||1)+dk]:di}
 function opts(p){if(!p[12])return"";var h="";if(p[13].length)h+='<select class="s" id="ds" aria-label="መጠን" style="margin-bottom:8px">'+p[13].map(function(o,n){return'<option value="'+n+'"'+(n==ds?' selected':'')+'>'+esc(o.n)+' — '+fmt(o.p)+(P[p[12][n*(p[14].length||1)]][7]?'':' (አልቋል)')+'</option>'}).join("")+'</select>';if(p[14].length)h+='<select class="s" id="dk" aria-label="ከለር" style="margin-bottom:8px">'+p[14].map(function(c,n){return'<option value="'+n+'"'+(n==dk?' selected':'')+'>ከለር፦ '+esc(c)+'</option>'}).join("")+'</select>';return h}
 function showD(){var p=P[di],bg=[p[5],"#1a2622","#222b35"],h='<div class="top"><button class="cl" data-x="1" aria-label="ዝጋ">✕</button></div><div class="dimg" style="background:'+bg[dg]+'">'+pic(p,1)+'</div><div class="th">';
 if(!p[6])for(var k=0;k<3;k++)h+='<button class="'+(k==dg?'on':'')+'" data-dt="'+k+'" style="background:'+bg[k]+'">'+p[4]+'</button>';
-h+='</div>'+((INFO[di]||{}).v?'<a class="vb" href="'+vlink(di)+'" target="_blank" rel="noopener">🎬 የዕቃውን ቪዲዮ ይመልከቱ (Watch Video)</a>':"")+'<div class="dn">'+p[0]+'</div><div class="dp">'+fmt(P[pick()][1])+(p[2]?'<s style="color:var(--mu);font-size:13px;font-weight:400;margin-left:8px">'+p[2]+'</s>':'')+'</div><div class="sb">'+(P[pick()][7]?'🟢 አለ (በመጋዘን ይገኛል)':'🔴 አልቋል')+'</div><div class="dh">📢 መግለጫ</div><div class="dd">'+descr(di)+'</div>'+opts(p)+'<div class="dq"><button data-dm="1" aria-label="ቀንስ">−</button><span>'+dq+'</span><button data-dp="1" aria-label="ጨምር">+</button></div><div class="dt">ድምር ዋጋ: <b>'+fmt(P[pick()][1]*dq)+'</b></div><div class="row">'+(P[pick()][7]?'<button class="b add" data-dadd="1">ወደ ካርት</button><button class="b now" data-dnow="1">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>';
+h+='</div>'+((INFO[di]||{}).v?'<a class="vb" href="'+vlink(di)+'" target="_blank" rel="noopener">🎬 የዕቃውን ቪዲዮ ይመልከቱ (Watch Video)</a>':"")+'<div class="dn">'+p[0]+'</div><div class="dp">'+fmt(P[pick()][1])+(p[2]?'<s style="color:var(--mu);font-size:13px;font-weight:400;margin-left:8px">'+p[2]+'</s>':'')+'</div><button class="vb" data-share="1" style="width:100%;cursor:pointer;font-family:inherit">🔗 ይህን ዕቃ አጋራ</button><div class="sb">'+(P[pick()][7]?'🟢 አለ (በመጋዘን ይገኛል)':'🔴 አልቋል')+'</div><div class="dh">📢 መግለጫ</div><div class="dd">'+descr(di)+'</div>'+opts(p)+'<div class="dq"><button data-dm="1" aria-label="ቀንስ">−</button><span>'+dq+'</span><button data-dp="1" aria-label="ጨምር">+</button></div><div class="dt">ድምር ዋጋ: <b>'+fmt(P[pick()][1]*dq)+'</b></div><div class="row">'+(P[pick()][7]?'<button class="b add" data-dadd="1">ወደ ካርት</button><button class="b now" data-dnow="1">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>';
 $("box").innerHTML=h;$("sh").classList.add("on")}
 var ds=0,dk=0;
 function openD(i){di=i;dq=1;dg=0;ds=0;dk=0;showD()}
@@ -294,7 +294,7 @@ function init(D){ST=D.settings||ST;if(ST.fee!=null)DF=+ST.fee;var seen={};
 D.products.forEach(function(x){P.push([x.n,x.p,x.o||0,x.c,"🛍️","#1f2a25",x.img||"",x.s===0||x.s===false?0:1,x.id]);var k=P.length-1;if(x.v||x.d)INFO[k]={v:x.v,d:x.d};if(x.f)BN.push(k);if(!seen[x.c]){seen[x.c]=1;CATS.push([x.c=="Lights"?"Lights & Humidifiers":x.c,x.c])}
 var O=x.opts||[],C=x.colors||[];if(O.length||C.length){var main=P[k];main[12]=[];main[13]=O;main[14]=C;(O.length?O:[{n:"",p:x.p}]).forEach(function(o){(C.length?C:[""]).forEach(function(c){var v=main.slice(0,9),t=[o.n,c].filter(Boolean).join(", ");v[0]=x.n+" ("+t+")";v[1]=o.p;v[2]=0;v[8]=x.id+"|"+o.n+"|"+c;v[9]=o.n?x.id+"|"+o.n:x.id;v[11]=1;main[12].push(P.length);if(INFO[k])INFO[P.length]=INFO[k];P.push(v)})})}});
 try{var sv=JSON.parse(localStorage.getItem("dm-cart3")||"{}");P.forEach(function(p,k){if(sv[p[8]]&&p[7]&&!p[12])cart[k]=sv[p[8]]})}catch(e){}
-$("ban").style.display=BN.length?"":"none";applySettings();if(ST.about)$("fab").textContent=ST.about;if(ST.address)$("fad").textContent=ST.address;if(ST.delivery)$("fdl").textContent=ST.delivery;ban();tabs();grid();bar();stock()}
+$("ban").style.display=BN.length?"":"none";applySettings();if(ST.about)$("fab").textContent=ST.about;if(ST.address)$("fad").textContent=ST.address;if(ST.delivery)$("fdl").textContent=ST.delivery;ban();tabs();grid();bar();stock();var want=new URLSearchParams(location.search).get("p");if(want)for(var w=0;w<P.length;w++)if(P[w][8]===want&&!P[w][11]){openD(w);break}}
 function stock(){fetch("/api/stock").then(function(r){return r.json()}).then(function(s){P.forEach(function(p,i){var n=s[base(i)];if(n===undefined)return;p[10]=n;if(n<=0){p[7]=0;delete cart[i]}});P.forEach(function(p){if(p[12])p[7]=p[12].some(function(v){return P[v][7]})?1:0});for(var k in cart){var over=cart[k]+room(k)-P[k][10];if(room(k)===0){var t=0;for(var j in cart)if(base(j)===base(k))t+=cart[j];over=t-P[k][10];if(over>0){cart[k]-=Math.min(over,cart[k]);if(!cart[k])delete cart[k]}}}save();bar();grid()}).catch(function(){})}
 var old=null,shown=false;
 try{old=localStorage.getItem("dm-products");if(old){init(JSON.parse(old));shown=true}}catch(e){}
@@ -315,6 +315,17 @@ g("myo").onclick=function(){g("myp").hidden=false;g("myp").style.display="flex";
 fetch("/api/status",{method:"POST",body:JSON.stringify({refs:refs()})}).then(function(r){if(!r.ok)throw 1;return r.json()}).then(function(s){g("myl").textContent="";var seen={},n=0;
 refs().forEach(function(r){var o=s[r];if(!o||seen[o.at])return;seen[o.at]=1;n++;var d=document.createElement("p");d.style.whiteSpace="pre-line";d.textContent=new Date(o.at).toLocaleString()+" · "+Number(o.total).toLocaleString()+" ብር\n"+(T[o.status]||o.status);g("myl").appendChild(d)});
 if(!n)g("myl").textContent="ምንም ትዕዛዝ አልተገኘም።"}).catch(function(){g("myl").textContent="አልተሳካም፤ ኢንተርኔትዎን ያረጋግጡ።"})}})();
+</script>
+<script>
+document.addEventListener("click",function(e){if(!e.target.dataset||!e.target.dataset.share)return;
+var b=e.target,p=P[di],u=location.origin+"/?p="+encodeURIComponent(p[8]);
+function ask(){prompt("ሊንኩን ይቅዱ፦",u)}
+function copy(){try{navigator.clipboard.writeText(u).then(function(){b.textContent="✅ ሊንኩ ተቀድቷል"},ask)}catch(x){ask()}}
+if(navigator.share)navigator.share({title:p[0],text:p[0]+" · "+fmt(p[1]),url:u}).catch(function(x){if(x.name!=="AbortError")copy()});else copy()});
+(function(){var sh=document.getElementById("sh"),pushed=false;
+function sync(){var on=sh.classList.contains("on");if(on&&!pushed){history.pushState({sh:1},"");pushed=true}else if(!on&&pushed){pushed=false;history.back()}}
+new MutationObserver(sync).observe(sh,{attributes:true,attributeFilter:["class"]});
+window.addEventListener("popstate",function(){pushed=false;sh.classList.remove("on")});sync()})();
 </script>
 </body>
 </html>
