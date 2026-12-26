@@ -1,6 +1,7 @@
 {
   "name": "dillamart",
   "main": "worker.js",
+  "keep_vars": true,
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "." },
   "durable_objects": { "bindings": [{ "name": "ORDERS", "class_name": "Orders" }] },
