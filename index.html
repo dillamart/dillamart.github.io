@@ -294,12 +294,13 @@ if(!shown)init(D);else if(t!==old&&saved&&!$("sh").classList.contains("on"))loca
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 <button id="myo" hidden style="position:fixed;right:12px;bottom:92px;z-index:5;background:#1a2aa6;color:#fff;border:0;border-radius:24px;padding:12px 16px;font:inherit;font-weight:700">📋 ትዕዛዜ</button>
-<div id="myp" hidden style="position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:none;align-items:flex-end"><div style="background:#fff;color:#111;width:100%;max-height:75%;overflow:auto;border-radius:20px 20px 0 0;padding:16px;box-sizing:border-box"><h3 style="margin:0 0 8px">📋 የትዕዛዜ ሁኔታ</h3><div id="myl"></div><button id="myc" style="width:100%;padding:12px;font:inherit;border-radius:10px;border:1px solid #ccc;background:#fff;color:#111">ዝጋ</button></div></div>
+<div id="myp" hidden style="position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:none;align-items:flex-end"><div style="background:#fff;color:#111;width:100%;max-height:75%;overflow:auto;border-radius:20px 20px 0 0;padding:16px;box-sizing:border-box"><h3 style="margin:0 0 8px">📋 የትዕዛዜ ሁኔታ</h3><div id="myl"></div><button id="myx" style="width:100%;padding:12px;margin-bottom:8px;font:inherit;border-radius:10px;border:0;background:#dc2626;color:#fff">🗑️ ታሪክ አጽዳ</button><button id="myc" style="width:100%;padding:12px;font:inherit;border-radius:10px;border:1px solid #ccc;background:#fff;color:#111">ዝጋ</button></div></div>
 <script>
 function refs(){try{return JSON.parse(localStorage.getItem("dm-refs"))||[]}catch(e){return[]}}
 function saveRef(r){try{localStorage.setItem("dm-refs",JSON.stringify([r].concat(refs()).slice(0,10)));document.getElementById("myo").hidden=false}catch(e){}}
 (function(){var g=function(i){return document.getElementById(i)},T={"አዲስ":"⏳ ተልኳል፤ ማረጋገጫ በመጠበቅ ላይ","ተረጋግጧል":"✅ ትዕዛዝዎን ተቀብለናል","ደርሷል":"📦 ደርሷል","ተሰርዟል":"❌ ተሰርዟል"};
 if(refs().length)g("myo").hidden=false;
+g("myx").onclick=function(){if(!confirm("የትዕዛዝ ታሪኩ ከዚህ ስልክ ይጥፋ?"))return;try{localStorage.removeItem("dm-refs")}catch(e){}g("myo").hidden=true;g("myc").onclick()};
 g("myc").onclick=function(){g("myp").style.display="none";g("myp").hidden=true};
 g("myo").onclick=function(){g("myp").hidden=false;g("myp").style.display="flex";g("myl").textContent="እየጫነ ነው…";
 fetch("/api/status",{method:"POST",body:JSON.stringify({refs:refs()})}).then(function(r){if(!r.ok)throw 1;return r.json()}).then(function(s){g("myl").textContent="";var seen={},n=0;
