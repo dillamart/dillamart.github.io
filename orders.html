@@ -48,7 +48,7 @@ d.appendChild(i);d.appendChild(b);box.appendChild(d)})}
 $("find").oninput=showStock;
 $("go").onclick=function(){key=$("key").value.trim();load()};
 $("reload").onclick=load;
-$("tg").onclick=function(){$("msg").textContent="በማገናኘት ላይ…";fetch("/api/telegram",{method:"POST",headers:{"x-key":key}}).then(function(r){return r.json().then(function(d){$("msg").textContent=r.ok?"ተገናኝቷል ✅ "+d.name:r.status==424?"TG_TOKEN ገና አልተቀመጠም።":r.status==404?"መጀመሪያ አዲሱ botዎ ላይ Start ይንኩ።":"አልተሳካም።"})}).catch(fail)};
+$("tg").onclick=function(){$("msg").textContent="በማገናኘት ላይ…";fetch("/api/telegram",{method:"POST",headers:{"x-key":key}}).then(function(r){return r.json().then(function(d){$("msg").textContent=r.ok?"ተገናኝቷል ✅ "+d.name:d.why?d.why:r.status==424?"TG_TOKEN ገና አልተቀመጠም።":r.status==404?"መጀመሪያ አዲሱ botዎ ላይ Start ይንኩ።":"አልተሳካም።"})}).catch(fail)};
 $("out").onclick=function(){try{localStorage.removeItem("dm-okey")}catch(e){}location.reload()};
 if(key)load();
 </script></body></html>

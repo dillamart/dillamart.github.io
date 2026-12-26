@@ -65,9 +65,13 @@ export class Orders {
     if (isTg) {
       if (req.method !== "POST") return json({ error: "method" }, 405);
       if (!this.env.TG_TOKEN) return json({ error: "no token" }, 424);
+      const me = await this.tg("getMe");
+      if (!me.ok) return json({ why: "ቶከኑ ትክክል አይደለም። TG_TOKEN እንደገና ያስገቡ።" }, 400);
+      const bot = "@" + me.result.username;
       const u = await this.tg("getUpdates");
+      if (!u.ok) return json({ why: u.error_code === 409 ? bot + " ከሌላ አገልግሎት ጋር ተያይዟል። አዲስ bot ይፍጠሩ።" : "ቴሌግራም፦ " + u.description }, 400);
       const m = (u.result || []).map(x => x.message).filter(x => x && x.chat.type === "private").pop();
-      if (!m) return json({ error: "press start" }, 404);
+      if (!m) return json({ why: "ቶከኑ የ " + bot + " ነው፤ መልእክት አልደረሰውም። ወደ " + bot + " ሰላም ይላኩና እንደገና ይንኩ።" }, 404);
       await this.db.put("chat", m.chat.id);
       await this.tg("sendMessage", { chat_id: m.chat.id, text: "✅ የDilla Mart ትዕዛዝ ማሳወቂያ ተገናኝቷል።" });
       return json({ name: m.chat.first_name || "" });
