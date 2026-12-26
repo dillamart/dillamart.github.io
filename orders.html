@@ -13,7 +13,7 @@ pre{white-space:pre-wrap;font:inherit;font-size:14px}a{color:#1a2aa6}
 <main>
 <div id="login"><input id="key" type="password" placeholder="የይለፍ ቃል"><button id="go">ግባ</button></div>
 <p id="msg"></p>
-<div id="tools" hidden><button id="reload">🔄 አድስ</button> <button id="out">ውጣ</button></div>
+<div id="tools" hidden><button id="reload">🔄 አድስ</button> <button id="out">ውጣ</button> <button id="tg">🔔 ቴሌግራም አገናኝ</button></div>
 <div id="list"></div>
 <div id="stock" hidden><h3>📦 የዕቃ ብዛት</h3><input id="find" placeholder="🔍 የዕቃ ስም ይጻፉ"><div id="items"></div></div>
 </main>
@@ -48,6 +48,7 @@ d.appendChild(i);d.appendChild(b);box.appendChild(d)})}
 $("find").oninput=showStock;
 $("go").onclick=function(){key=$("key").value.trim();load()};
 $("reload").onclick=load;
+$("tg").onclick=function(){$("msg").textContent="በማገናኘት ላይ…";fetch("/api/telegram",{method:"POST",headers:{"x-key":key}}).then(function(r){return r.json().then(function(d){$("msg").textContent=r.ok?"ተገናኝቷል ✅ "+d.name:r.status==424?"TG_TOKEN ገና አልተቀመጠም።":r.status==404?"መጀመሪያ አዲሱ botዎ ላይ Start ይንኩ።":"አልተሳካም።"})}).catch(fail)};
 $("out").onclick=function(){try{localStorage.removeItem("dm-okey")}catch(e){}location.reload()};
 if(key)load();
 </script></body></html>

@@ -3,7 +3,7 @@ const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, header
 
 export default {
   async fetch(req, env) {
-    if (!["/api/orders", "/api/stock"].includes(new URL(req.url).pathname)) return new Response("Not found", { status: 404 });
+    if (!["/api/orders", "/api/stock", "/api/telegram"].includes(new URL(req.url).pathname)) return new Response("Not found", { status: 404 });
     return env.ORDERS.get(env.ORDERS.idFromName("main")).fetch(req);
   }
 };
@@ -19,6 +19,13 @@ export class Orders {
     return false;
   }
 
+  async tg(method, data) {
+    const r = await fetch("https://api.telegram.org/bot" + this.env.TG_TOKEN + "/" + method, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data || {}), signal: AbortSignal.timeout(5000)
+    });
+    return r.json();
+  }
+
   async fetch(req) {
     const ip = req.headers.get("cf-connecting-ip") || "?";
     const isStock = new URL(req.url).pathname === "/api/stock";
@@ -27,10 +34,11 @@ export class Orders {
     if (req.method !== "GET") {
       const text = await req.text();
       if (text.length > 8000) return json({ error: "too big" }, 413);
-      try { body = JSON.parse(text) || {}; } catch { return json({ error: "bad json" }, 400); }
+      try { body = JSON.parse(text || "{}") || {}; } catch { return json({ error: "bad json" }, 400); }
     }
 
-    if (req.method === "POST" && !isStock) {
+    const isTg = new URL(req.url).pathname === "/api/telegram";
+    if (req.method === "POST" && !isStock && !isTg) {
       const s = (v, n) => String(v || "").trim().slice(0, n);
       const o = { name: s(body.name, 80), phone: s(body.phone, 20), address: s(body.address, 200), pay: s(body.pay, 60), text: s(body.text, 3000), total: Number(body.total) || 0 };
       o.items = (Array.isArray(body.items) ? body.items : []).slice(0, 50)
@@ -41,6 +49,10 @@ export class Orders {
       if (last.some(p => p.text === o.text && Date.now() - p.at < 120000)) return json({ ok: true });
       const at = Date.now(), id = "o:" + at + "-" + crypto.randomUUID().slice(0, 8);
       await this.db.put(id, { ...o, id, at, status: STATUSES[0] });
+      try {
+        const chat = this.env.TG_TOKEN && await this.db.get("chat");
+        if (chat) await this.tg("sendMessage", { chat_id: chat, text: "🔔 አዲስ ትዕዛዝ\n\n" + o.text });
+      } catch {} // the order is saved even if Telegram is unreachable
       return json({ ok: true });
     }
 
@@ -49,6 +61,16 @@ export class Orders {
     if (!key) return json({ error: "no key set" }, 503);
     if (req.headers.get("x-key") !== key) {
       return this.limited("bad:" + ip, 10) ? json({ error: "too many" }, 429) : json({ error: "wrong key" }, 401);
+    }
+    if (isTg) {
+      if (req.method !== "POST") return json({ error: "method" }, 405);
+      if (!this.env.TG_TOKEN) return json({ error: "no token" }, 424);
+      const u = await this.tg("getUpdates");
+      const m = (u.result || []).map(x => x.message).filter(x => x && x.chat.type === "private").pop();
+      if (!m) return json({ error: "press start" }, 404);
+      await this.db.put("chat", m.chat.id);
+      await this.tg("sendMessage", { chat_id: m.chat.id, text: "✅ የDilla Mart ትዕዛዝ ማሳወቂያ ተገናኝቷል።" });
+      return json({ name: m.chat.first_name || "" });
     }
     if (isStock) {
       const n = Number(body.n), id = String(body.id || "").slice(0, 80);
