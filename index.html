@@ -244,7 +244,8 @@ var c=cnt(),m="ሰላም Dilla Mart፣ ትዕዛዝ እፈልጋለሁ:\n";
 for(var k in cart)m+="• "+P[k][0]+" × "+cart[k]+" = "+fmt(P[k][1]*cart[k])+"\n";
 m+="የዕቃ ድምር: "+fmt(c[1])+"\nማድረሻ: "+fmt(DF)+"\nጠቅላላ: "+fmt(c[1]+DF)+"\n\nስም: "+F.n.trim()+"\nስልክ: "+F.t.trim()+"\nአድራሻ: "+F.a.trim()+"\nክፍያ: "+(F.y||"ዕቃው ሲደርስ");lastO=m;
 try{navigator.clipboard.writeText(m)}catch(e){}
-try{fetch("/api/orders",{method:"POST",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify({name:F.n,phone:F.t,address:F.a,pay:F.y||"ዕቃው ሲደርስ",total:c[1]+DF,text:m,items:Object.keys(cart).map(function(k){return{id:base(k),q:cart[k]}})})}).catch(function(){})}catch(e){}
+var ref=Array.from(crypto.getRandomValues(new Uint8Array(12)),function(b){return("0"+b.toString(16)).slice(-2)}).join("");saveRef(ref);
+try{fetch("/api/orders",{method:"POST",keepalive:true,headers:{"content-type":"application/json"},body:JSON.stringify({ref:ref,name:F.n,phone:F.t,address:F.a,pay:F.y||"ዕቃው ሲደርስ",total:c[1]+DF,text:m,items:Object.keys(cart).map(function(k){return{id:base(k),q:cart[k]}})})}).catch(function(){})}catch(e){}
 var u="https://t.me/"+ST.order+"?text="+encodeURIComponent(m);
 $("box").innerHTML='<div class="top"><button class="cl" data-x="1" aria-label="ዝጋ">✕</button></div><h2>✈️ ወደ ቴሌግራም እየተላከ ነው...</h2><textarea id="ot" class="s" rows="7" readonly>'+esc(m)+'</textarea><a class="b add" id="tgl" style="text-align:center;text-decoration:none;display:block;margin-top:10px" href="'+u+'" target="_blank" rel="noopener">✈️ ቴሌግራም ክፈት</a><div class="sub" style="margin-top:10px">ቴሌግራም ካልተከፈተ ከላይ ያለውን አዝራር ይንኩ።</div>';
 document.getElementById("tgl").click()}
@@ -292,5 +293,18 @@ var D=JSON.parse(t),saved=false;try{localStorage.setItem("dm-products",t);saved=
 if(!shown)init(D);else if(t!==old&&saved&&!$("sh").classList.contains("on"))location.reload()}).catch(function(e){if(shown)return;$("grid").innerHTML='<div class="empty">ምርቶችን መጫን አልተቻለም።<br><small>'+((e&&e.message)||e)+'</small><br><button class="b add" onclick="location.reload()" style="width:auto;padding:10px 18px;margin-top:10px">እንደገና ሞክር</button></div>'});
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+<button id="myo" hidden style="position:fixed;right:12px;bottom:92px;z-index:5;background:#1a2aa6;color:#fff;border:0;border-radius:24px;padding:12px 16px;font:inherit;font-weight:700">📋 ትዕዛዜ</button>
+<div id="myp" hidden style="position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:none;align-items:flex-end"><div style="background:#fff;color:#111;width:100%;max-height:75%;overflow:auto;border-radius:20px 20px 0 0;padding:16px;box-sizing:border-box"><h3 style="margin:0 0 8px">📋 የትዕዛዜ ሁኔታ</h3><div id="myl"></div><button id="myc" style="width:100%;padding:12px;font:inherit;border-radius:10px;border:1px solid #ccc;background:#fff;color:#111">ዝጋ</button></div></div>
+<script>
+function refs(){try{return JSON.parse(localStorage.getItem("dm-refs"))||[]}catch(e){return[]}}
+function saveRef(r){try{localStorage.setItem("dm-refs",JSON.stringify([r].concat(refs()).slice(0,10)));document.getElementById("myo").hidden=false}catch(e){}}
+(function(){var g=function(i){return document.getElementById(i)},T={"አዲስ":"⏳ ተልኳል፤ ማረጋገጫ በመጠበቅ ላይ","ተረጋግጧል":"✅ ትዕዛዝዎን ተቀብለናል","ደርሷል":"📦 ደርሷል","ተሰርዟል":"❌ ተሰርዟል"};
+if(refs().length)g("myo").hidden=false;
+g("myc").onclick=function(){g("myp").style.display="none";g("myp").hidden=true};
+g("myo").onclick=function(){g("myp").hidden=false;g("myp").style.display="flex";g("myl").textContent="እየጫነ ነው…";
+fetch("/api/status",{method:"POST",body:JSON.stringify({refs:refs()})}).then(function(r){if(!r.ok)throw 1;return r.json()}).then(function(s){g("myl").textContent="";var seen={},n=0;
+refs().forEach(function(r){var o=s[r];if(!o||seen[o.at])return;seen[o.at]=1;n++;var d=document.createElement("p");d.style.whiteSpace="pre-line";d.textContent=new Date(o.at).toLocaleString()+" · "+Number(o.total).toLocaleString()+" ብር\n"+(T[o.status]||o.status);g("myl").appendChild(d)});
+if(!n)g("myl").textContent="ምንም ትዕዛዝ አልተገኘም።"}).catch(function(){g("myl").textContent="አልተሳካም፤ ኢንተርኔትዎን ያረጋግጡ።"})}})();
+</script>
 </body>
 </html>

@@ -39,6 +39,7 @@ var w=await gh("products.json",{q:"?ref="+C.b,headers:{Accept:"application/vnd.g
 D=JSON.parse(await w.text());msg("");render()}catch(e){fail("ስህተት: "+e.message)}}
 function upd(){$("bv").disabled=!dirty}
 function render(){var h='<input id="sq" placeholder="🔍 ዕቃ ፈልግ..." value="'+q+'">';
+h+='<p><b>📦 ጠቅላላ ዕቃ፦ '+D.products.length+'</b> · አለ '+D.products.filter(function(p){return p.s}).length+' · አልቋል '+D.products.filter(function(p){return !p.s}).length+'</p>';
 D.products.forEach(function(p,i){if(q&&p.n.toLowerCase().indexOf(q)<0)return;h+='<div class="it">'+(p.img?'<img src="'+p.img+'">':'<div class="ph"></div>')+'<div><b>'+p.n+'</b><small>'+p.p+' ብር · '+p.c+(p.f?' · ⭐':'')+' · <span class="'+(p.s?'':'no')+'">'+(p.s?'አለ':'አልቋል')+'</span></small></div><button class="g" data-e="'+i+'">✏️</button></div>'});
 $("app").innerHTML=h;$("sq").oninput=function(e){q=e.target.value.trim().toLowerCase();var v=e.target.selectionStart;render();$("sq").focus();$("sq").setSelectionRange(v,v)};upd()}
 function cats(){var o={};D.products.forEach(function(p){o[p.c]=1});return Object.keys(o)}

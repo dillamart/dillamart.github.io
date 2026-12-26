@@ -3,7 +3,7 @@ const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, header
 
 export default {
   async fetch(req, env) {
-    if (!["/api/orders", "/api/stock", "/api/telegram"].includes(new URL(req.url).pathname)) return new Response("Not found", { status: 404 });
+    if (!["/api/orders", "/api/stock", "/api/telegram", "/api/status"].includes(new URL(req.url).pathname)) return new Response("Not found", { status: 404 });
     return env.ORDERS.get(env.ORDERS.idFromName("main")).fetch(req);
   }
 };
@@ -38,6 +38,16 @@ export class Orders {
     }
 
     const isTg = new URL(req.url).pathname === "/api/telegram";
+    if (req.method === "POST" && new URL(req.url).pathname === "/api/status") {
+      // Public: the random reference is known only to the phone that sent the order
+      const out = {};
+      for (const ref of (Array.isArray(body.refs) ? body.refs : []).slice(0, 10)) {
+        const id = /^[a-z0-9]{16,40}$/.test(ref) && await this.db.get("r:" + ref);
+        const o = id && await this.db.get(id);
+        if (o) out[ref] = { status: o.status, total: o.total, at: o.at };
+      }
+      return json(out);
+    }
     if (req.method === "POST" && !isStock && !isTg) {
       const s = (v, n) => String(v || "").trim().slice(0, n);
       const o = { name: s(body.name, 80), phone: s(body.phone, 20), address: s(body.address, 200), pay: s(body.pay, 60), text: s(body.text, 3000), total: Number(body.total) || 0 };
@@ -46,9 +56,12 @@ export class Orders {
       if (!o.name || !o.phone || !o.address || !o.text) return json({ error: "missing" }, 400);
       if (this.limited("post:" + ip, 30)) return json({ error: "too many" }, 429);
       const last = [...(await this.db.list({ prefix: "o:", reverse: true, limit: 20 })).values()];
-      if (last.some(p => p.text === o.text && Date.now() - p.at < 120000)) return json({ ok: true });
+      const ref = /^[a-z0-9]{16,40}$/.test(body.ref) ? body.ref : null;
+      const same = last.find(p => p.text === o.text && Date.now() - p.at < 120000);
+      if (same) { if (ref) await this.db.put("r:" + ref, same.id); return json({ ok: true }); }
       const at = Date.now(), id = "o:" + at + "-" + crypto.randomUUID().slice(0, 8);
       await this.db.put(id, { ...o, id, at, status: STATUSES[0] });
+      if (ref) await this.db.put("r:" + ref, id);
       try {
         const chat = this.env.TG_TOKEN && await this.db.get("chat");
         if (chat) await this.tg("sendMessage", { chat_id: chat, text: "🔔 አዲስ ትዕዛዝ\n\n" + o.text });
