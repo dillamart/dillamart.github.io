@@ -154,6 +154,7 @@ body::before{background:#1a2aa8}
 .img{position:relative}.img img{position:absolute;inset:0}
 .q{margin-top:auto;padding:8px 0}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.p{min-width:0}.n{overflow-wrap:anywhere}
+.sm{font:inherit;color:inherit;text-align:left;cursor:pointer;font-size:13px;gap:4px}.sm *{pointer-events:none}.sm b{color:var(--gt)}#rn,#rs,#rt{margin-top:8px;font-family:inherit}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -182,7 +183,7 @@ body::before{background:#1a2aa8}
 <div class="bar"><div id="bt">ካርት ባዶ ነው</div><button id="bo" disabled>ትዕዛዝ ላክ</button></div>
 <div class="sh" id="sh"><div class="box" id="box"></div></div>
 <script>
-var P=[],INFO,BN=[],ST={phone:"0926877902",order:"ORDER_WOLDE",channel:"dgebeya"},CATS=[["ሁሉም","All"]];
+var P=[],INFO,BN=[],ST={phone:"0926877902",order:"ORDER_WOLDE",channel:"dgebeya"},CATS=[["ሁሉም","All"],["❤️ የወደድኳቸው","Fav"]];
 function pic(p,b){return p[6]?'<img src="'+p[6]+'" alt="'+esc(p[0])+'"'+(b?'':' loading="lazy"')+'>':p[4]}
 var lim=40,cat="All",term="",qty={},cart={},bi=0,di=0,dq=1,dg=0;
 function $(i){return document.getElementById(i)}
@@ -198,7 +199,7 @@ function grid(){
 var h="",n=0;
 P.forEach(function(p,i){
 if(p[11])return;
-if(cat!="All"&&p[3]!=cat)return;
+if(cat=="Fav"?fav.indexOf(p[8])<0:cat!="All"&&p[3]!=cat)return;
 if(term&&p[0].toLowerCase().indexOf(term)<0)return;
 if(++n>lim)return;
 var q=qty[i]||1,off=p[2]?Math.round((1-p[1]/p[2])*100):0;
@@ -296,6 +297,21 @@ var O=x.opts||[],C=x.colors||[];if(O.length||C.length){var main=P[k];main[12]=[]
 try{var sv=JSON.parse(localStorage.getItem("dm-cart3")||"{}");P.forEach(function(p,k){if(sv[p[8]]&&p[7]&&!p[12])cart[k]=sv[p[8]]})}catch(e){}
 $("ban").style.display=BN.length?"":"none";applySettings();if(ST.about)$("fab").textContent=ST.about;if(ST.address)$("fad").textContent=ST.address;if(ST.delivery)$("fdl").textContent=ST.delivery;ban();tabs();grid();bar();stock();var want=new URLSearchParams(location.search).get("p");if(want)for(var w=0;w<P.length;w++)if(P[w][8]===want&&!P[w][11]){openD(w);break}}
 function stock(){fetch("/api/stock").then(function(r){return r.json()}).then(function(s){P.forEach(function(p,i){var n=s[base(i)];if(n===undefined)return;p[10]=n;if(n<=0){p[7]=0;delete cart[i]}});P.forEach(function(p){if(p[12])p[7]=p[12].some(function(v){return P[v][7]})?1:0});for(var k in cart){var over=cart[k]+room(k)-P[k][10];if(room(k)===0){var t=0;for(var j in cart)if(base(j)===base(k))t+=cart[j];over=t-P[k][10];if(over>0){cart[k]-=Math.min(over,cart[k]);if(!cart[k])delete cart[k]}}}save();bar();grid()}).catch(function(){})}
+var fav=[],RV={},draft={};try{fav=JSON.parse(localStorage.getItem("dm-fav"))||[]}catch(e){}
+function hit(o){fetch("/api/hit",{method:"POST",body:JSON.stringify(o)}).catch(function(){})}
+try{var today=new Date().toDateString();if(localStorage.getItem("dm-day")!==today){localStorage.setItem("dm-day",today);hit({visit:1})}}catch(e){}
+function rvList(id){var l=RV[id];if(!l||!$("rv"))return;$("rv").innerHTML=l.length?l.map(function(r){return '<div class="it"><div class="t">'+"★".repeat(+r.stars||0)+" "+esc(r.name)+'<small>'+esc(r.text)+'</small></div></div>'}).join(""):'<div class="sub">እስካሁን አስተያየት የለም። የመጀመሪያው ይሁኑ።</div>'}
+var showBase=showD;showD=function(){showBase();var p=P[di],id=p[8],on=fav.indexOf(id)>-1;
+var sim=P.map(function(x,k){return k}).filter(function(k){return k!=di&&P[k][3]==p[3]&&!P[k][11]&&P[k][7]}).slice(0,4);
+var h='<button class="vb" id="fv" style="width:100%">'+(on?"❤️ ተወዳጅ ውስጥ አለ (ለማውጣት ይንኩ)":"🤍 ወደ ተወዳጅ ጨምር")+'</button>';
+if(sim.length)h+='<div class="dh">ተመሳሳይ ዕቃዎች</div><div class="grid">'+sim.map(function(k){return '<button class="p sm" data-d="'+k+'"><div class="img">'+pic(P[k])+'</div><span>'+esc(P[k][0])+'</span><b>'+fmt(P[k][1])+'</b></button>'}).join("")+'</div>';
+h+='<div class="dh" style="margin-top:14px">የደንበኞች አስተያየት</div><div id="rv"></div><input class="s" id="rn" placeholder="ስምዎ" maxlength="40"><select class="s" id="rs" aria-label="ኮከብ"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select><textarea class="s" id="rt" rows="3" maxlength="400" placeholder="አስተያየትዎ"></textarea><button class="b add" id="rb">አስተያየት ላክ</button><div class="sub" id="rm" role="status"></div>';
+$("box").insertAdjacentHTML("beforeend",h);["rn","rs","rt"].forEach(function(k){if(draft[k])$(k).value=draft[k];$(k).oninput=function(){draft[k]=this.value}});
+$("fv").onclick=function(e){e.stopPropagation();var n=fav.indexOf(id);if(n<0)fav.push(id);else fav.splice(n,1);try{localStorage.setItem("dm-fav",JSON.stringify(fav))}catch(x){}grid();showD()};
+$("rb").onclick=function(){var n=$("rn").value.trim(),t=$("rt").value.trim(),m=$("rm");if(!n||!t){m.textContent="ስምና አስተያየት ይሙሉ።";return}
+fetch("/api/reviews",{method:"POST",body:JSON.stringify({p:id,name:n,text:t,stars:$("rs").value})}).then(function(r){if(!r.ok)throw 1;draft={};$("rt").value="";m.textContent="እናመሰግናለን። ከጸደቀ በኋላ ይታያል።"}).catch(function(){m.textContent="አልተላከም። ቆይተው ይሞክሩ።"})};
+if(RV[id])rvList(id);else fetch("/api/reviews?p="+encodeURIComponent(id)).then(function(r){if(!r.ok)throw 1;return r.json()}).then(function(l){RV[id]=l;if(P[di][8]===id)rvList(id)}).catch(function(){})};
+var openBase=openD;openD=function(i){draft={};openBase(i);$("box").scrollTop=0;hit({p:P[i][8]})};
 var old=null,shown=false;
 try{old=localStorage.getItem("dm-products");if(old){init(JSON.parse(old));shown=true}}catch(e){}
 fetch("products.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){

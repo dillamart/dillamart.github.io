@@ -3,7 +3,7 @@ const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, header
 
 export default {
   async fetch(req, env) {
-    if (!["/api/orders", "/api/stock", "/api/telegram", "/api/status"].includes(new URL(req.url).pathname)) return new Response("Not found", { status: 404 });
+    if (!["/api/orders", "/api/stock", "/api/telegram", "/api/status", "/api/reviews", "/api/hit"].includes(new URL(req.url).pathname)) return new Response("Not found", { status: 404 });
     return env.ORDERS.get(env.ORDERS.idFromName("main")).fetch(req);
   }
 };
@@ -57,8 +57,56 @@ export class Orders {
     } catch {} // the status change is saved even if Telegram is unreachable
   }
 
+  blocked(ip) { return (this.hits.get("bad:" + ip) || []).filter(t => Date.now() - t < 600000).length >= 10; }
+
+  async extra(req, url, ip) {
+    const reviews = url.pathname === "/api/reviews", owner = req.headers.has("x-key");
+    let b = {};
+    if (req.method !== "GET") {
+      const t = await req.text();
+      if (t.length > 2000) return json({ error: "too big" }, 413);
+      try { b = JSON.parse(t) || {}; } catch { return json({ error: "bad json" }, 400); }
+    }
+    const pid = v => /^[\w-]{1,40}$/.test(v || "") ? v : null;
+    if (owner) {
+      if (this.blocked(ip)) return json({ error: "too many" }, 429);
+      if (!this.env.ADMIN_KEY || req.headers.get("x-key") !== this.env.ADMIN_KEY) { this.limited("bad:" + ip, 10); return json({ error: "wrong key" }, 401); }
+      if (!reviews) return json([...(await this.db.list({ prefix: "h:", reverse: true, limit: 14 }))]);
+      if (req.method === "GET") return json([...(await this.db.list({ prefix: "v:", reverse: true, limit: 200 })).values()]);
+      const r = String(b.id).startsWith("v:") && await this.db.get(b.id);
+      if (!r) return json({ error: "bad request" }, 400);
+      if (req.method === "DELETE") await this.db.delete(r.id);
+      else await this.db.put(r.id, { ...r, ok: true });
+      return json({ ok: true });
+    }
+    if (reviews && req.method === "GET") {
+      const p = pid(url.searchParams.get("p"));
+      const all = [...(await this.db.list({ prefix: "v:", reverse: true, limit: 1000 })).values()];
+      return json(all.filter(r => r.ok && r.p === p).slice(0, 20).map(r => ({ name: r.name, stars: r.stars, text: r.text })));
+    }
+    if (req.method !== "POST") return json({ error: "method" }, 405);
+    if (reviews) {
+      const r = { p: pid(b.p), name: String(b.name || "").trim().slice(0, 40), text: String(b.text || "").trim().slice(0, 400), stars: Math.min(5, Math.max(1, Math.floor(b.stars) || 5)), ok: false };
+      if (!r.p || !r.name || !r.text) return json({ error: "missing" }, 400);
+      if (this.limited("rev:" + ip, 5)) return json({ error: "too many" }, 429);
+      r.id = "v:" + Date.now() + "-" + crypto.randomUUID().slice(0, 8);
+      await this.db.put(r.id, r);
+      return json({ ok: true });
+    }
+    if (this.limited("hit:" + ip, 200)) return json({ ok: true });
+    const day = "h:" + new Date(Date.now() + 10800000).toISOString().slice(0, 10);
+    const h = (await this.db.get(day)) || { visitors: 0, p: {} };
+    if (b.visit) h.visitors++;
+    const p = pid(b.p);
+    if (p && (h.p[p] || Object.keys(h.p).length < 1000)) h.p[p] = (h.p[p] || 0) + 1;
+    await this.db.put(day, h);
+    return json({ ok: true });
+  }
+
   async fetch(req) {
     const ip = req.headers.get("cf-connecting-ip") || "?";
+    const url = new URL(req.url);
+    if (url.pathname === "/api/reviews" || url.pathname === "/api/hit") return this.extra(req, url, ip);
     const isStock = new URL(req.url).pathname === "/api/stock";
     if (isStock && req.method === "GET") return json((await this.db.get("stock")) || {});
     let body = {};
@@ -110,6 +158,7 @@ export class Orders {
     // Everything below is for the shop owner only
     const key = this.env.ADMIN_KEY;
     if (!key) return json({ error: "no key set" }, 503);
+    if (this.blocked(ip)) return json({ error: "too many" }, 429);
     if (req.headers.get("x-key") !== key) {
       return this.limited("bad:" + ip, 10) ? json({ error: "too many" }, 429) : json({ error: "wrong key" }, 401);
     }
