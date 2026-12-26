@@ -285,7 +285,11 @@ var O=x.opts||[],C=x.colors||[];if(O.length||C.length){var main=P[k];main[12]=[]
 try{var sv=JSON.parse(localStorage.getItem("dm-cart3")||"{}");P.forEach(function(p,k){if(sv[p[8]]&&p[7]&&!p[12])cart[k]=sv[p[8]]})}catch(e){}
 $("ban").style.display=BN.length?"":"none";applySettings();if(ST.about)$("fab").textContent=ST.about;if(ST.address)$("fad").textContent=ST.address;if(ST.delivery)$("fdl").textContent=ST.delivery;ban();tabs();grid();bar();stock()}
 function stock(){fetch("/api/stock").then(function(r){return r.json()}).then(function(s){P.forEach(function(p,i){var n=s[base(i)];if(n===undefined)return;p[10]=n;if(n<=0){p[7]=0;delete cart[i]}});P.forEach(function(p){if(p[12])p[7]=p[12].some(function(v){return P[v][7]})?1:0});for(var k in cart){var over=cart[k]+room(k)-P[k][10];if(room(k)===0){var t=0;for(var j in cart)if(base(j)===base(k))t+=cart[j];over=t-P[k][10];if(over>0){cart[k]-=Math.min(over,cart[k]);if(!cart[k])delete cart[k]}}}save();bar();grid()}).catch(function(){})}
-fetch("products.json?v="+Date.now()).then(function(r){return r.json()}).then(init).catch(function(e){$("grid").innerHTML='<div class="empty">ምርቶችን መጫን አልተቻለም።<br><small>'+((e&&e.message)||e)+'</small><br><button class="b add" onclick="location.reload()" style="width:auto;padding:10px 18px;margin-top:10px">እንደገና ሞክር</button></div>'});
+var old=null,shown=false;
+try{old=localStorage.getItem("dm-products");if(old){init(JSON.parse(old));shown=true}}catch(e){}
+fetch("products.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){
+var D=JSON.parse(t),saved=false;try{localStorage.setItem("dm-products",t);saved=true}catch(e){}
+if(!shown)init(D);else if(t!==old&&saved&&!$("sh").classList.contains("on"))location.reload()}).catch(function(e){if(shown)return;$("grid").innerHTML='<div class="empty">ምርቶችን መጫን አልተቻለም።<br><small>'+((e&&e.message)||e)+'</small><br><button class="b add" onclick="location.reload()" style="width:auto;padding:10px 18px;margin-top:10px">እንደገና ሞክር</button></div>'});
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body>
