@@ -184,7 +184,7 @@ body::before{background:#1a2aa8}
 <script>
 var P=[],INFO,BN=[],ST={phone:"0926877902",order:"ORDER_WOLDE",channel:"dgebeya"},CATS=[["ሁሉም","All"]];
 function pic(p,b){return p[6]?'<img src="'+p[6]+'" alt="'+esc(p[0])+'"'+(b?'':' loading="lazy"')+'>':p[4]}
-var cat="All",term="",qty={},cart={},bi=0,di=0,dq=1,dg=0;
+var lim=40,cat="All",term="",qty={},cart={},bi=0,di=0,dq=1,dg=0;
 function $(i){return document.getElementById(i)}
 function fmt(n){return n.toLocaleString("en-US")+" ብር"}
 function save(){try{var o={};for(var k in cart)if(P[k])o[P[k][8]]=cart[k];localStorage.setItem("dm-cart3",JSON.stringify(o))}catch(e){}}
@@ -195,14 +195,16 @@ BN.forEach(function(k,i){h+='<i data-s="'+i+'" class="'+(i==bi?'on':'')+'"></i>'
 $("ban").innerHTML=h+'</div>'}
 function tabs(){$("tabs").innerHTML=CATS.map(function(c){return'<button class="'+(c[1]==cat?'on':'')+'" data-c="'+c[1]+'">'+c[0]+'</button>'}).join("")}
 function grid(){
-var h="";
+var h="",n=0;
 P.forEach(function(p,i){
 if(p[11])return;
 if(cat!="All"&&p[3]!=cat)return;
 if(term&&p[0].toLowerCase().indexOf(term)<0)return;
+if(++n>lim)return;
 var q=qty[i]||1,off=p[2]?Math.round((1-p[1]/p[2])*100):0;
 h+='<div class="p">'+(off?'<span class="off">-'+off+'%</span>':'')+'<div class="img" data-d="'+i+'" style="background:'+p[5]+'">'+pic(p)+'</div><div class="n" data-d="'+i+'">'+p[0]+'</div><div class="st'+(p[7]?'':' no')+'">'+(p[7]?'አለ':'አልቋል')+'</div><div class="pr">'+(p[12]?'ከ ':'')+fmt(p[12]?Math.min.apply(null,p[12].map(function(v){return P[v][1]})):p[1])+(p[2]?'<s>'+p[2]+'</s>':'')+'</div><div class="q"><button data-m="'+i+'" aria-label="ቀንስ">−</button><span>'+q+'</span><button data-a="'+i+'" aria-label="ጨምር">+</button></div>'+(p[7]&&p[12]?'<button class="b add" data-d="'+i+'">ምርጫ ይምረጡ</button>':p[7]?'<button class="b add" data-add="'+i+'">ወደ ካርት</button><button class="b now" data-now="'+i+'">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>'
 });
+if(n>lim)h+='<button class="b now" data-more="1" style="grid-column:1/-1;padding:14px">ተጨማሪ አሳይ ('+(n-lim)+' ቀሪ)</button>';
 $("grid").innerHTML=h||'<div class="empty">ምንም ዕቃ አልተገኘም። ሌላ ቃል ይሞክሩ።</div>'
 }
 function cnt(){var n=0,t=0;for(var k in cart){n+=cart[k];t+=cart[k]*P[k][1]}return[n,t]}
@@ -260,7 +262,8 @@ function fail(){var t=$("ot");t.select();var r=false;try{r=document.execCommand(
 try{navigator.clipboard.writeText(lastO).then(function(){$("cm").textContent=ok},fail)}catch(e){fail()}}
 document.addEventListener("click",function(e){
 var t=e.target,d=t.dataset||{};
-if(d.c){cat=d.c;tabs();grid()}
+if(d.more){lim+=40;grid()}
+else if(d.c){cat=d.c;lim=40;tabs();grid()}
 else if(d.bs!==undefined){bi=(bi+ +d.bs+BN.length)%BN.length;ban()}
 else if(d.s!==undefined){bi=+d.s;ban()}
 else if(d.d!==undefined)openD(+d.d)
@@ -283,7 +286,7 @@ else if(t.id=="ibx"){$("ib").style.display="none";try{localStorage.setItem("dm-i
 else if(t.id=="bo"||t.id=="hc")sheet()
 });
 $("qb").addEventListener("click",function(){$("q").blur();$("tabs").scrollIntoView({behavior:"smooth"})});
-$("q").addEventListener("input",function(e){term=e.target.value.trim().toLowerCase();grid()});
+$("q").addEventListener("input",function(e){term=e.target.value.trim().toLowerCase();lim=40;grid()});
 setInterval(function(){if(BN.length){bi=(bi+1)%BN.length;ban()}},4000);
 function applySettings(){var a=document.querySelectorAll("a");for(var i=0;i<a.length;i++){var h=a[i].getAttribute("href")||"";if(h.indexOf("ORDER_WOLDE")>-1)a[i].href="https://t.me/"+ST.order;else if(h.indexOf("t.me/dgebeya")>-1)a[i].href="https://t.me/"+ST.channel;else if(h.indexOf("tel:")==0)a[i].href="tel:"+ST.phone}}
 function init(D){ST=D.settings||ST;if(ST.fee!=null)DF=+ST.fee;var seen={};
