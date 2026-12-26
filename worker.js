@@ -60,6 +60,11 @@ export class Orders {
       return json({ ok: true });
     }
     if (req.method === "GET") return json([...(await this.db.list({ prefix: "o:", reverse: true, limit: 300 })).values()]);
+    if (req.method === "DELETE") {
+      if (!String(body.id).startsWith("o:")) return json({ error: "bad request" }, 400);
+      await this.db.delete(body.id);
+      return json({ ok: true });
+    }
     if (req.method === "PATCH") {
       const o = String(body.id).startsWith("o:") && await this.db.get(body.id);
       if (!o || !STATUSES.includes(body.status)) return json({ error: "bad request" }, 400);

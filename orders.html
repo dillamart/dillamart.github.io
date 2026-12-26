@@ -33,7 +33,10 @@ var l=el("a","📞 "+o.phone);l.href="tel:"+o.phone.replace(/[^+\d]/g,"");d.appe
 d.appendChild(el("pre",o.text));
 var s=el("select");S.forEach(function(x){s.appendChild(el("option",x))});s.value=o.status;
 s.onchange=function(){api("PATCH",{id:o.id,status:s.value}).then(function(){$("msg").textContent="ተቀምጧል ✅";loadStock()},fail)};
-d.appendChild(s);$("list").appendChild(d)})}).catch(fail)}
+d.appendChild(s);
+var x=el("button","🗑️ አጥፋ");x.style.background="#dc2626";x.style.marginLeft="8px";
+x.onclick=function(){if(!confirm("ይህ ትዕዛዝ ይጥፋ? መመለስ አይቻልም።"))return;api("DELETE",{id:o.id}).then(load,fail)};
+d.appendChild(x);$("list").appendChild(d)})}).catch(fail)}
 var PR=[],ST={};
 function loadStock(){Promise.all([fetch("products.json?v="+Date.now()).then(function(r){return r.json()}),fetch("/api/stock",{cache:"no-store"}).then(function(r){return r.json()})]).then(function(a){PR=[];a[0].products.forEach(function(p){if(p.opts&&p.opts.length)p.opts.forEach(function(o){PR.push({id:p.id+"|"+o.n,n:p.n+" ("+o.n+")"})});else PR.push(p)});ST=a[1];showStock()}).catch(fail)}
 function rows(){var r=[];PR.forEach(function(p){if(p.opts&&p.opts.length)p.opts.forEach(function(s){r.push({id:p.id+"|"+s.n,n:p.n+" ("+s.n+")"})});else r.push({id:p.id,n:p.n})});return r}
