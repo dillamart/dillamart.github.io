@@ -67,10 +67,11 @@ export class Orders {
       if (t.length > 2000) return json({ error: "too big" }, 413);
       try { b = JSON.parse(t) || {}; } catch { return json({ error: "bad json" }, 400); }
     }
-    const pid = v => /^[\w-]{1,40}$/.test(v || "") ? v : null;
+    const pid = v => /^[\w|\- \u1200-\u137f]{1,80}$/.test(v || "") ? v : null;
     if (owner) {
       if (this.blocked(ip)) return json({ error: "too many" }, 429);
       if (!this.env.ADMIN_KEY || req.headers.get("x-key") !== this.env.ADMIN_KEY) { this.limited("bad:" + ip, 10); return json({ error: "wrong key" }, 401); }
+      if (url.searchParams.has("fav")) return json((await this.db.get("favs")) || {});
       if (!reviews) return json([...(await this.db.list({ prefix: "h:", reverse: true, limit: 14 }))]);
       if (req.method === "GET") return json([...(await this.db.list({ prefix: "v:", reverse: true, limit: 200 })).values()]);
       const r = String(b.id).startsWith("v:") && await this.db.get(b.id);
@@ -98,6 +99,13 @@ export class Orders {
       return json({ ok: true });
     }
     if (this.limited("hit:" + ip, 200)) return json({ ok: true });
+    const f = pid(b.f);
+    if (f) {
+      const favs = (await this.db.get("favs")) || {};
+      if (favs[f] || Object.keys(favs).length < 1000) favs[f] = Math.max(0, (favs[f] || 0) + (b.d === -1 ? -1 : 1));
+      await this.db.put("favs", favs);
+      return json({ ok: true });
+    }
     const day = "h:" + new Date(Date.now() + 10800000).toISOString().slice(0, 10);
     const h = (await this.db.get(day)) || { visitors: 0, p: {} };
     if (b.visit) h.visitors++;

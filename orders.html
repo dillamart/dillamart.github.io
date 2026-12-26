@@ -55,9 +55,10 @@ if(key)load();
 <script>(function(){var g=function(i){return document.getElementById(i)};
 function call(u,m,b){var k="";try{k=localStorage.getItem("dm-okey")||""}catch(e){}return fetch(u,{method:m||"GET",headers:{"x-key":k},body:b&&JSON.stringify(b),cache:"no-store"}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
 function add(t,x){var e=document.createElement(t);e.textContent=x;e.style.whiteSpace="pre-line";g("xo").appendChild(e);return e}
-function load(){Promise.all([call("/api/hit"),call("/api/reviews"),fetch("products.json?v="+Date.now()).then(function(r){return r.json()})]).then(function(a){g("xo").textContent="";var N={},T={};a[2].products.forEach(function(p){N[p.id]=p.n});
+function load(){Promise.all([call("/api/hit"),call("/api/reviews"),call("/api/hit?fav=1"),fetch("products.json?v="+Date.now()).then(function(r){return r.json()})]).then(function(a){g("xo").textContent="";var N={},T={};a[3].products.forEach(function(p){N[p.id]=p.n});
 add("h3","ጎብኚዎች (ያለፉ ቀናት)");a[0].forEach(function(d){add("div",d[0].slice(2)+"፦ "+d[1].visitors+" ሰው");for(var p in d[1].p)T[p]=(T[p]||0)+d[1].p[p]});
 add("h3","ብዙ የታዩ ዕቃዎች");Object.keys(T).sort(function(x,y){return T[y]-T[x]}).slice(0,10).forEach(function(p){add("div",(N[p.split("|")[0]]||p)+"፦ "+T[p])});
+add("h3","❤️ የተወደዱ ዕቃዎች");var F=a[2];Object.keys(F).filter(function(p){return F[p]>0}).sort(function(x,y){return F[y]-F[x]}).slice(0,10).forEach(function(p){add("div",(N[p.split("|")[0]]||p)+"፦ "+F[p])});
 add("h3","አስተያየቶች");a[1].forEach(function(r){add("p",(r.ok?"✅ ":"⏳ ")+r.name+" ("+r.stars+"★) · "+(N[r.p]||r.p)+"\n"+r.text);
 if(!r.ok)add("button","አጽድቅ").onclick=function(){call("/api/reviews","PATCH",{id:r.id}).then(load)};
 add("button","ሰርዝ").onclick=function(){call("/api/reviews","DELETE",{id:r.id}).then(load)}})}).catch(function(){g("xo").textContent="አልተሳካም። መጀመሪያ በአስተዳዳሪ ቁልፍ ይግቡ።"})}
