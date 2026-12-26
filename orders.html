@@ -8,13 +8,14 @@ input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid
 input{width:100%;margin-bottom:8px}button{background:#16a34a;color:#fff;border:0}
 .o{background:#fff;border-radius:10px;padding:12px;margin:10px 0}
 pre{white-space:pre-wrap;font:inherit;font-size:14px}a{color:#1a2aa6}
+[hidden]{display:none!important}
 </style></head><body>
 <header>📋 Dilla Mart · የትዕዛዝ ታሪክ</header>
 <main>
 <div id="login"><input id="key" type="password" placeholder="የይለፍ ቃል"><button id="go">ግባ</button></div>
 <p id="msg"></p>
 <div id="tools" hidden><button id="reload">🔄 አድስ</button> <button id="out">ውጣ</button> <button id="tg">🔔 ቴሌግራም አገናኝ</button></div>
-<div id="list"></div>
+<input id="of" placeholder="🔍 ትዕዛዝ በስም ወይም በስልክ ይፈልጉ" style="width:100%;box-sizing:border-box;margin-bottom:8px"><div id="list"></div>
 <div id="stock" hidden><h3>📦 የዕቃ ብዛት</h3><input id="find" placeholder="🔍 የዕቃ ስም ይጻፉ"><div id="items"></div></div>
 </main>
 <script>
@@ -36,7 +37,7 @@ s.onchange=function(){api("PATCH",{id:o.id,status:s.value}).then(function(){$("m
 d.appendChild(s);
 var x=el("button","🗑️ አጥፋ");x.style.background="#dc2626";x.style.marginLeft="8px";
 x.onclick=function(){if(!confirm("ይህ ትዕዛዝ ይጥፋ? መመለስ አይቻልም።"))return;api("DELETE",{id:o.id}).then(load,fail)};
-d.appendChild(x);$("list").appendChild(d)})}).catch(fail)}
+d.appendChild(x);$("list").appendChild(d)});ofind()}).catch(fail)}
 var PR=[],ST={};
 function loadStock(){Promise.all([fetch("products.json?v="+Date.now()).then(function(r){return r.json()}),fetch("/api/stock",{cache:"no-store"}).then(function(r){return r.json()})]).then(function(a){PR=[];a[0].products.forEach(function(p){if(p.opts&&p.opts.length)p.opts.forEach(function(o){PR.push({id:p.id+"|"+o.n,n:p.n+" ("+o.n+")"})});else PR.push(p)});ST=a[1];showStock()}).catch(fail)}
 function rows(){var r=[];PR.forEach(function(p){if(p.opts&&p.opts.length)p.opts.forEach(function(s){r.push({id:p.id+"|"+s.n,n:p.n+" ("+s.n+")"})});else r.push({id:p.id,n:p.n})});return r}
@@ -45,6 +46,8 @@ rows().filter(function(p){return t?p.n.toLowerCase().indexOf(t)>-1:ST[p.id]!==un
 var i=el("input");i.type="number";i.min="0";i.placeholder="ስንት አለ?";if(ST[p.id]!==undefined)i.value=ST[p.id];
 var b=el("button","አስቀምጥ");b.onclick=function(){fetch("/api/stock",{method:"PATCH",headers:{"x-key":key},body:JSON.stringify({id:p.id,n:i.value})}).then(function(r){if(!r.ok)throw r.status;if(i.value==="")delete ST[p.id];else ST[p.id]=Math.max(0,Math.floor(i.value));$("msg").textContent="ተቀምጧል ✅: "+p.n}).catch(fail)};
 d.appendChild(i);d.appendChild(b);box.appendChild(d)})}
+function ofind(){var t=$("of").value.trim().toLowerCase();[].forEach.call($("list").children,function(d){d.hidden=!!t&&(d.firstChild.textContent+" "+d.querySelector("a").textContent).toLowerCase().indexOf(t)<0})}
+$("of").oninput=ofind;
 $("find").oninput=showStock;
 $("go").onclick=function(){key=$("key").value.trim();load()};
 $("reload").onclick=load;
