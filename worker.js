@@ -26,6 +26,21 @@ export class Orders {
     return r.json();
   }
 
+  async price(items, url) {
+    try {
+      const d = await (await this.env.ASSETS.fetch(new URL("/products.json", url))).json();
+      let sum = 0;
+      for (const i of items) {
+        const [pid, size] = i.id.split("|"), p = d.products.find(x => x.id === pid);
+        const unit = p && (size ? (p.opts || []).find(o => o.n === size)?.p : p.p);
+        if (!unit) return null;
+        sum += unit * i.q;
+      }
+      const fee = d.settings?.fee;
+      return items.length ? sum + (fee == null ? 100 : Number(fee)) : null;
+    } catch { return null; }
+  }
+
   async warnLow(items, stock, url) {
     try {
       const chat = this.env.TG_TOKEN && await this.db.get("chat");
@@ -71,6 +86,13 @@ export class Orders {
         .map(i => ({ id: String(i && i.id).slice(0, 80), q: Math.min(999, Math.max(1, Math.floor(i && i.q) || 1)) }));
       if (!o.name || !o.phone || !o.address || !o.text) return json({ error: "missing" }, 400);
       if (this.limited("post:" + ip, 30)) return json({ error: "too many" }, 429);
+      // the price comes from products.json, not from the customer's phone
+      const real = await this.price(o.items, req.url);
+      if (real === null) o.text += "\n\n⚠️ ዋጋው አልተረጋገጠም፤ እራስዎ ያመሳክሩ።";
+      else {
+        if (real !== o.total) o.text += "\n\n⚠️ ትክክለኛው ጠቅላላ፦ " + real + " ብር (የተላከው፦ " + o.total + " ብር)";
+        o.total = real;
+      }
       const last = [...(await this.db.list({ prefix: "o:", reverse: true, limit: 20 })).values()];
       const ref = /^[a-z0-9]{16,40}$/.test(body.ref) ? body.ref : null;
       const same = last.find(p => p.text === o.text && Date.now() - p.at < 120000);
