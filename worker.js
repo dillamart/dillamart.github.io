@@ -26,6 +26,22 @@ export class Orders {
     return r.json();
   }
 
+  async warnLow(items, stock, url) {
+    try {
+      const chat = this.env.TG_TOKEN && await this.db.get("chat");
+      const low = [...new Set(items.map(i => i.id))].filter(id => stock[id] !== undefined && stock[id] <= 2);
+      if (!chat || !low.length) return;
+      let products = [];
+      try { products = (await (await this.env.ASSETS.fetch(new URL("/products.json", url))).json()).products; } catch {}
+      const lines = low.map(id => {
+        const [pid, size] = id.split("|"), p = products.find(x => x.id === pid);
+        const name = (p ? p.n : pid) + (size ? " (" + size + ")" : "");
+        return stock[id] <= 0 ? "❌ " + name + " አልቋል" : "⚠️ " + name + "፦ " + stock[id] + " ብቻ ቀረ";
+      });
+      await this.tg("sendMessage", { chat_id: chat, text: lines.join("\n") });
+    } catch {} // the status change is saved even if Telegram is unreachable
+  }
+
   async fetch(req) {
     const ip = req.headers.get("cf-connecting-ip") || "?";
     const isStock = new URL(req.url).pathname === "/api/stock";
@@ -117,6 +133,7 @@ export class Orders {
         }
         await this.db.put("stock", stock);
         o.taken = take;
+        if (take) await this.warnLow(o.items || [], stock, req.url);
       }
       await this.db.put(o.id, o);
       return json({ ok: true });
