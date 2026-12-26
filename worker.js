@@ -91,6 +91,10 @@ export class Orders {
       if (this.limited("rev:" + ip, 5)) return json({ error: "too many" }, 429);
       r.id = "v:" + Date.now() + "-" + crypto.randomUUID().slice(0, 8);
       await this.db.put(r.id, r);
+      try {
+        const chat = this.env.TG_TOKEN && await this.db.get("chat");
+        if (chat) await this.tg("sendMessage", { chat_id: chat, text: "💬 አዲስ አስተያየት (" + r.stars + "★)\n" + r.name + "፦ " + r.text + "\n\nለማጽደቅ orders.html ይክፈቱ።" });
+      } catch {}
       return json({ ok: true });
     }
     if (this.limited("hit:" + ip, 200)) return json({ ok: true });
