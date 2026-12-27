@@ -253,7 +253,7 @@ var ds=0,dk=0;
 function openD(i){di=i;dq=1;dg=0;ds=0;dk=0;showD()}
 document.addEventListener("change",function(e){if(e.target.id=="ds"){ds=+e.target.value;showD()}else if(e.target.id=="dk"){dk=+e.target.value;showD()}});
 var dip=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e});
-try{if(!localStorage.getItem("dm-ib2")&&!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone)$("ib").hidden=false}catch(e){}
+try{if(!localStorage.getItem("dm-ib2")&&!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone)setTimeout(function(){if(!localStorage.getItem("dm-ib2"))$("ib").hidden=false},30000)}catch(e){}
 window.addEventListener("appinstalled",function(){$("ib").style.display="none";try{localStorage.setItem("dm-ib2","1")}catch(e){}});
 try{if(matchMedia("(display-mode: standalone)").matches)localStorage.setItem("dm-ib2","1")}catch(e){}
 function inst(){if(dip){dip.prompt();dip=null;return}
