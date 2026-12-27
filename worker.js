@@ -88,6 +88,10 @@ export class Orders {
       if (this.blocked(ip)) return json({ error: "too many" }, 429);
       if (!this.env.ADMIN_KEY || req.headers.get("x-key") !== this.env.ADMIN_KEY) { this.limited("bad:" + ip, 10); return json({ error: "wrong key" }, 401); }
       if (url.searchParams.has("fav")) return json((await this.db.get("favs")) || {});
+      if (!reviews && req.method === "DELETE") {
+        for (const k of (await this.db.list({ prefix: "h:" })).keys()) await this.db.delete(k);
+        return json({ ok: true });
+      }
       if (!reviews) return json([...(await this.db.list({ prefix: "h:", reverse: true, limit: 14 }))]);
       if (req.method === "GET") return json([...(await this.db.list({ prefix: "v:", reverse: true, limit: 200 })).values()]);
       const r = String(b.id).startsWith("v:") && await this.db.get(b.id);
