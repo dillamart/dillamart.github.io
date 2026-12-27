@@ -60,8 +60,25 @@ var cz=$("fk2").value.split(/[,፣]/).map(function(c){return c.replace(/\|/g,"/"
 var x={opts:oz,colors:cz,id:i<0?"p"+Date.now():p.id,n:n,p:pr,o:+$("fo").value||0,c:$("fc").value.trim()||"Home",img:img,imgs:more,v:$("fv").value.trim(),d:$("fd").value.trim(),s:$("fs").checked?1:0,f:$("ft").checked?1:0};
 if(i<0)D.products.unshift(x);else D.products[i]=x;dirty=true;$("m").classList.remove("on");render()};
 $("m").classList.add("on")}
-function sett(){var S=D.settings;$("bx").innerHTML='<h3>ቅንብር</h3><label>ስልክ ቁጥር</label><input id="sp" value="'+esc(S.phone)+'"><label>የትዕዛዝ ቴሌግራም (ያለ @)</label><input id="so" value="'+esc(S.order)+'"><label>የቻናል ቴሌግራም (ያለ @)</label><input id="sc" value="'+esc(S.channel)+'"><label>አድራሻ</label><input id="sa" value="'+esc(S.address||"")+'"><label>የማድረሻ ዋጋ (ብር)</label><input id="sf" type="number" min="0" value="'+esc(S.fee!=null?S.fee:100)+'"><label>የማድረሻ ጽሑፍ</label><textarea id="sd" rows="2">'+esc(S.delivery||"")+'</textarea><label>ስለ እኛ</label><textarea id="sb" rows="4">'+esc(S.about||"")+'</textarea><div class="row"><button id="sk">ተቀበል</button><button class="g" id="sx">ሰርዝ</button></div><hr><button class="g" id="sl">🔑 ቶከን/repo ቀይር</button>';
-$("sx").onclick=function(){$("m").classList.remove("on")};$("sl").onclick=function(){$("m").classList.remove("on");setup()};
+async function clean(){
+if(dirty){alert("መጀመሪያ ለውጦቹን ያስቀምጡ።");return}
+var api=async function(path,method,body){var r=await fetch("https://api.github.com/repos/"+C.o+"/"+C.r+"/"+path,{method:method||"GET",cache:"no-store",headers:{Authorization:"Bearer "+C.t,Accept:"application/vnd.github+json"},body:body&&JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()};
+try{msg("ፎቶዎች ይቆጠራሉ...");
+var head=(await api("git/ref/heads/"+C.b)).object.sha,base=(await api("git/commits/"+head)).tree.sha,tree=await api("git/trees/"+base+"?recursive=1");
+if(tree.truncated)throw new Error("ዝርዝሩ ሙሉ አይደለም");
+var w=await gh("products.json",{q:"?ref="+head,cache:"no-store",headers:{Accept:"application/vnd.github.raw+json"}});if(!w.ok)throw new Error(w.status);
+var used={},list=JSON.parse(await w.text()).products;if(!list.length)throw new Error("ዕቃ አልተገኘም");
+list.forEach(function(p){[p.img].concat(p.imgs||[]).forEach(function(v){if(v)used[v.replace(/^\//,"")]=1})});
+var del=tree.tree.filter(function(x){return x.type=="blob"&&/^(img\/[^\/]+|p\d+-[^\/]+)\.jpg$/.test(x.path)&&!used[x.path]});
+if(!del.length){msg("✅ የሚጠፋ ፎቶ የለም።");return}
+if(!confirm(del.length+" የማይጠቅሙ ፎቶዎች ይጥፉ?")){msg("");return}
+msg("ይጸዳል...");
+var t=await api("git/trees","POST",{base_tree:base,tree:del.map(function(x){return{path:x.path,mode:"100644",type:"blob",sha:null}})});
+var c=await api("git/commits","POST",{message:"Remove unused images",tree:t.sha,parents:[head]});
+await api("git/refs/heads/"+C.b,"PATCH",{sha:c.sha});
+msg("✅ "+del.length+" ፎቶዎች ጠፍተዋል።")}catch(e){msg("አልተሳካም: "+e.message,1)}}
+function sett(){var S=D.settings;$("bx").innerHTML='<h3>ቅንብር</h3><label>ስልክ ቁጥር</label><input id="sp" value="'+esc(S.phone)+'"><label>የትዕዛዝ ቴሌግራም (ያለ @)</label><input id="so" value="'+esc(S.order)+'"><label>የቻናል ቴሌግራም (ያለ @)</label><input id="sc" value="'+esc(S.channel)+'"><label>አድራሻ</label><input id="sa" value="'+esc(S.address||"")+'"><label>የማድረሻ ዋጋ (ብር)</label><input id="sf" type="number" min="0" value="'+esc(S.fee!=null?S.fee:100)+'"><label>የማድረሻ ጽሑፍ</label><textarea id="sd" rows="2">'+esc(S.delivery||"")+'</textarea><label>ስለ እኛ</label><textarea id="sb" rows="4">'+esc(S.about||"")+'</textarea><div class="row"><button id="sk">ተቀበል</button><button class="g" id="sx">ሰርዝ</button></div><hr><button class="r" id="sc2">🧹 የማይጠቅሙ ፎቶዎችን አጽዳ</button> <button class="g" id="sl">🔑 ቶከን/repo ቀይር</button>';
+$("sx").onclick=function(){$("m").classList.remove("on")};$("sc2").onclick=function(){$("m").classList.remove("on");clean()};$("sl").onclick=function(){$("m").classList.remove("on");setup()};
 $("sk").onclick=function(){D.settings={phone:$("sp").value.trim(),order:$("so").value.trim().replace("@",""),channel:$("sc").value.trim().replace("@",""),address:$("sa").value.trim(),delivery:$("sd").value.trim(),fee:+$("sf").value||0,about:$("sb").value.trim()};dirty=true;$("m").classList.remove("on");upd()};$("m").classList.add("on")}
 async function save(){msg("ይቀመጣል...");$("bv").disabled=true;try{var up=[];D.products.forEach(function(p){var isNew=function(v){return v&&v.indexOf("data:")==0};if(isNew(p.img))up.push([p,p,"img"]);(p.imgs||[]).forEach(function(v,k){if(isNew(v))up.push([p,p.imgs,k])})});
 for(var u=0;u<up.length;u++){msg("ፎቶዎች ይጫናሉ "+(u+1)+"/"+up.length+"...");var t=up[u],pa="img/"+t[0].id+"-"+Date.now().toString(36)+u+".jpg";
