@@ -4,6 +4,16 @@ const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, header
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
+    if (u.pathname === "/s") {
+      const d = await (await env.ASSETS.fetch(new URL("/products.json", u))).json();
+      const p = d.products.find(x => String(x.id) === u.searchParams.get("p"));
+      if (!p) return Response.redirect(u.origin + "/", 302);
+      const e = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const to = "/?p=" + encodeURIComponent(p.id);
+      const title = e(p.n + " · " + Number(p.p).toLocaleString("en-US") + " ብር");
+      const img = p.img ? e(new URL(p.img, u.origin + "/").href) : u.origin + "/icon-512.jpg";
+      return new Response(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><meta name="robots" content="noindex"><meta property="og:type" content="website"><meta property="og:site_name" content="Dilla Mart"><meta property="og:title" content="${title}"><meta property="og:description" content="${e(p.d || "Dilla Mart ላይ ይዘዙ").slice(0, 200)}"><meta property="og:image" content="${img}"><meta http-equiv="refresh" content="0;url=${e(to)}"></head><body><a href="${e(to)}">${title}</a></body></html>`, { headers: { "content-type": "text/html; charset=utf-8" } });
+    }
     if (u.pathname === "/sitemap.xml") {
       const d = await (await env.ASSETS.fetch(new URL("/products.json", u))).json();
       const locs = ["/", ...d.products.map(p => "/?p=" + encodeURIComponent(p.id))];
