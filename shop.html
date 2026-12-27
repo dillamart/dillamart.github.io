@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="am"><head><meta charset="utf-8"><title>Dilla Mart Admin</title>
+<html lang="am"><head><meta charset="utf-8"><title>Dilla Mart Admin</title><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:"Noto Sans Ethiopic",system-ui,sans-serif;background:#f3f6f4;color:#14211b;padding-bottom:84px}
@@ -41,12 +41,12 @@ D=JSON.parse(await w.text());msg("");render()}catch(e){fail("ስህተት: "+e.m
 function upd(){$("bv").disabled=!dirty}
 function render(){var h='<input id="sq" placeholder="🔍 ዕቃ ፈልግ..." value="'+esc(q)+'">';
 h+='<p><b>📦 ጠቅላላ ዕቃ፦ '+D.products.length+'</b> · አለ '+D.products.filter(function(p){return p.s}).length+' · አልቋል '+D.products.filter(function(p){return !p.s}).length+'</p>';
-D.products.forEach(function(p,i){if(q&&p.n.toLowerCase().indexOf(q)<0)return;h+='<div class="it">'+(p.img?'<img src="'+esc(p.img)+'">':'<div class="ph"></div>')+'<div><b>'+esc(p.n)+'</b><small>'+esc(p.p)+' ብር · '+esc(p.c)+(p.f?' · ⭐':'')+' · <span class="'+(p.s?'':'no')+'">'+(p.s?'አለ':'አልቋል')+'</span></small></div><button class="g" data-e="'+i+'">✏️</button></div>'});
+D.products.forEach(function(p,i){if(q&&p.n.toLowerCase().indexOf(q)<0)return;h+='<div class="it">'+(p.img?'<img loading="lazy" src="'+esc(p.img)+'">':'<div class="ph"></div>')+'<div><b>'+esc(p.n)+'</b><small>'+esc(p.p)+' ብር · '+esc(p.c)+(p.f?' · ⭐':'')+' · <span class="'+(p.s?'':'no')+'">'+(p.s?'አለ':'አልቋል')+'</span></small></div><button class="g" data-e="'+i+'">✏️</button></div>'});
 $("app").innerHTML=h;$("sq").oninput=function(e){q=e.target.value.trim().toLowerCase();var v=e.target.selectionStart;render();$("sq").focus();$("sq").setSelectionRange(v,v)};upd()}
 function cats(){var o={};D.products.forEach(function(p){o[p.c]=1});return Object.keys(o)}
 function edit(i){cur=i;var p=i<0?{n:"",p:"",o:0,c:"Home",img:"",v:"",d:"",s:1,f:0}:D.products[i];img=p.img;var more=(p.imgs||[]).slice(0,3);
 $("bx").innerHTML='<h3>'+(i<0?'አዲስ ዕቃ':'ዕቃ አስተካክል')+'</h3><label>ስም</label><input id="fn" value="'+esc(p.n)+'"><div class="row"><div><label>ዋጋ (ብር)</label><input id="fp" type="number" value="'+esc(p.p)+'"></div><div><label>የቀድሞ ዋጋ (አማራጭ)</label><input id="fo" type="number" value="'+esc(p.o||"")+'"></div></div><label>መጠን / ሳይዝ (አማራጭ፤ በየመስመሩ አንድ፦ 200g 8000 ወይም XL። ዋጋ ከሌለ ከላይ ያለው ዋጋ ይወሰዳል)</label><textarea id="fz" rows="3">'+esc((p.opts||[]).map(function(o){return o.n+" = "+o.p}).join("\n"))+'</textarea><label>ከለሮች (አማራጭ፤ በኮማ ይለዩ)</label><input id="fk2" value="'+esc((p.colors||[]).join(", "))+'"><label>ምድብ</label><input id="fc" list="cl" value="'+esc(p.c)+'"><datalist id="cl">'+cats().map(function(c){return'<option value="'+esc(c)+'">'}).join("")+'</datalist><label>ፎቶ</label><img id="pv" src="'+esc(p.img||"")+'"><input id="ff" type="file" accept="image/*"><label>ተጨማሪ ፎቶዎች (እስከ 3፤ ለማውጣት ፎቶውን ይንኩ)</label><div id="ml" style="display:flex;gap:8px;margin:6px 0"></div><input id="fm" type="file" accept="image/*" multiple><label>የቪዲዮ ሊንክ (አማራጭ)</label><input id="fv" value="'+esc(p.v||"")+'"><label>መግለጫ</label><textarea id="fd" rows="4">'+esc(p.d||"")+'</textarea><div class="ck"><input id="fs" type="checkbox"'+(p.s?" checked":"")+'><label>አለ (ካልተመረጠ "አልቋል" ይሆናል)</label></div><div class="ck"><input id="ft" type="checkbox"'+(p.f?" checked":"")+'><label>⭐ በባነር ላይ አሳይ</label></div><div class="row"><button id="fk">ተቀበል</button><button class="g" id="fx">ሰርዝ</button>'+(i<0?'':'<button class="r" id="fr">አጥፋ</button>')+'</div>';
-function shrink(f,done){var r=new FileReader();r.onload=function(){var m=new Image();m.onload=function(){var s=Math.min(1,500/Math.max(m.width,m.height)),c=document.createElement("canvas");c.width=m.width*s;c.height=m.height*s;c.getContext("2d").drawImage(m,0,0,c.width,c.height);done(c.toDataURL("image/jpeg",.72))};m.src=r.result};r.readAsDataURL(f)}
+function shrink(f,done){var r=new FileReader();r.onload=function(){var m=new Image();m.onload=function(){var s=Math.min(1,500/Math.max(m.width,m.height)),c=document.createElement("canvas");c.width=m.width*s;c.height=m.height*s;c.getContext("2d").drawImage(m,0,0,c.width,c.height);var w=c.toDataURL("image/webp",.72);done(w.indexOf("data:image/webp")==0?w:c.toDataURL("image/jpeg",.72))};m.src=r.result};r.readAsDataURL(f)}
 $("ff").onchange=function(e){var f=e.target.files[0];if(f)shrink(f,function(u){img=u;$("pv").src=u})};
 function thumbs(){$("ml").textContent="";more.forEach(function(u,k){var t=document.createElement("img");t.src=u;t.style.cssText="width:70px;height:70px;object-fit:cover;border-radius:8px";t.onclick=function(){more.splice(k,1);thumbs()};$("ml").appendChild(t)})}
 $("fm").onchange=function(e){[].slice.call(e.target.files).forEach(function(f){shrink(f,function(u){if(more.length<3){more.push(u);thumbs()}else alert("ከ4 ፎቶ በላይ አይቻልም።")})});e.target.value=""};thumbs();
@@ -69,7 +69,7 @@ if(tree.truncated)throw new Error("ዝርዝሩ ሙሉ አይደለም");
 var w=await gh("products.json",{q:"?ref="+head,cache:"no-store",headers:{Accept:"application/vnd.github.raw+json"}});if(!w.ok)throw new Error(w.status);
 var used={},list=JSON.parse(await w.text()).products;if(!list.length)throw new Error("ዕቃ አልተገኘም");
 list.forEach(function(p){[p.img].concat(p.imgs||[]).forEach(function(v){if(v)used[v.replace(/^\//,"")]=1})});
-var del=tree.tree.filter(function(x){return x.type=="blob"&&/^(img\/[^\/]+|p\d+-[^\/]+)\.jpg$/.test(x.path)&&!used[x.path]});
+var del=tree.tree.filter(function(x){return x.type=="blob"&&/^(img\/[^\/]+|p\d+-[^\/]+)\.(jpg|webp)$/.test(x.path)&&!used[x.path]});
 if(!del.length){msg("✅ የሚጠፋ ፎቶ የለም።");return}
 if(!confirm(del.length+" የማይጠቅሙ ፎቶዎች ይጥፉ?")){msg("");return}
 msg("ይጸዳል...");
@@ -81,7 +81,7 @@ function sett(){var S=D.settings;$("bx").innerHTML='<h3>ቅንብር</h3><label>
 $("sx").onclick=function(){$("m").classList.remove("on")};$("sc2").onclick=function(){$("m").classList.remove("on");clean()};$("sl").onclick=function(){$("m").classList.remove("on");setup()};
 $("sk").onclick=function(){D.settings={phone:$("sp").value.trim(),order:$("so").value.trim().replace("@",""),channel:$("sc").value.trim().replace("@",""),address:$("sa").value.trim(),delivery:$("sd").value.trim(),fee:+$("sf").value||0,about:$("sb").value.trim()};dirty=true;$("m").classList.remove("on");upd()};$("m").classList.add("on")}
 async function save(){msg("ይቀመጣል...");$("bv").disabled=true;try{var up=[];D.products.forEach(function(p){var isNew=function(v){return v&&v.indexOf("data:")==0};if(isNew(p.img))up.push([p,p,"img"]);(p.imgs||[]).forEach(function(v,k){if(isNew(v))up.push([p,p.imgs,k])})});
-for(var u=0;u<up.length;u++){msg("ፎቶዎች ይጫናሉ "+(u+1)+"/"+up.length+"...");var t=up[u],pa="img/"+t[0].id+"-"+Date.now().toString(36)+u+".jpg";
+for(var u=0;u<up.length;u++){msg("ፎቶዎች ይጫናሉ "+(u+1)+"/"+up.length+"...");var t=up[u],pa="img/"+t[0].id+"-"+Date.now().toString(36)+u+(t[1][t[2]].indexOf("data:image/webp")==0?".webp":".jpg");
 var ri=await gh(pa,{method:"PUT",body:JSON.stringify({message:"Add image",content:t[1][t[2]].split(",")[1],branch:C.b})});
 if(!ri.ok){var ji={};try{ji=await ri.json()}catch(x){}msg("ፎቶ መጫን አልተሳካም: "+(ji.message||ri.status),1);upd();return}
 t[1][t[2]]=pa;await new Promise(function(z){setTimeout(z,900)})}

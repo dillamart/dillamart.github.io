@@ -3,7 +3,8 @@
 <head>
 <script>if(location.hostname==="dillamart.github.io")location.replace("https://dillamart.woldekidan426.workers.dev")</script>
 <meta charset="utf-8">
-<title>Dilla Mart</title>
+<title>Dilla Mart | የቤትና የኩሽና ዕቃዎች በዲላ</title>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"Dilla Mart","url":"https://dillamart.woldekidan426.workers.dev/","image":"https://dillamart.woldekidan426.workers.dev/icon-512.jpg","telephone":"+251926877902","address":{"@type":"PostalAddress","addressLocality":"Dilla","addressCountry":"ET"}}</script>
 <meta name="description" content="ለቤት፣ ለኩሽና፣ ለልጆች የሚሆኑ ዕቃዎች። ዲላ ውስጥ ያሉበት ድረስ እናደርሳለን።">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dilla Mart">
@@ -244,7 +245,9 @@ function showD(){var p=P[di],ph=[p[6]].concat(IM[p[8].split("|")[0]]||[]),bg=[p[
 if(ph.length>1)ph.forEach(function(u,k){h+='<button class="'+(k==dg?'on':'')+'" data-ph="'+k+'" aria-label="ፎቶ '+(k+1)+'"><img src="'+esc(u)+'" alt=""></button>'});
 if(!p[6])for(var k=0;k<3;k++)h+='<button class="'+(k==dg?'on':'')+'" data-dt="'+k+'" style="background:'+bg[k]+'">'+p[4]+'</button>';
 h+='</div>'+((INFO[di]||{}).v?'<a class="vb" href="'+vlink(di)+'" target="_blank" rel="noopener">🎬 የዕቃውን ቪዲዮ ይመልከቱ (Watch Video)</a>':"")+'<div class="dn">'+p[0]+'</div><div class="dp">'+fmt(P[pick()][1])+(p[2]?'<s style="color:var(--mu);font-size:13px;font-weight:400;margin-left:8px">'+p[2]+'</s>':'')+'</div><button class="vb" data-share="1" style="width:100%;cursor:pointer;font-family:inherit">🔗 ይህን ዕቃ አጋራ</button><div class="sb">'+(P[pick()][7]?'🟢 አለ (በመጋዘን ይገኛል)':'🔴 አልቋል')+'</div><div class="dh">📢 መግለጫ</div><div class="dd">'+descr(di)+'</div>'+opts(p)+'<div class="dq"><button data-dm="1" aria-label="ቀንስ">−</button><span>'+dq+'</span><button data-dp="1" aria-label="ጨምር">+</button></div><div class="dt">ድምር ዋጋ: <b>'+fmt(P[pick()][1]*dq)+'</b></div><div class="row">'+(P[pick()][7]?'<button class="b add" data-dadd="1">ወደ ካርት</button><button class="b now" data-dnow="1">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>';
-$("box").innerHTML=h;$("sh").classList.add("on")}
+$("box").innerHTML=h;$("sh").classList.add("on");seo(p[8].split("|")[0],p[0],(INFO[di]||{}).d)}
+function seo(id,n,d){var m=document.querySelector('meta[name="description"]'),c=document.querySelector('link[rel="canonical"]');if(!c){c=document.createElement("link");c.rel="canonical";document.head.appendChild(c)}if(!seo.t){seo.t=document.title;seo.d=m.content}document.title=id?n+" | Dilla Mart ዲላ":seo.t;m.content=id&&d?String(d).replace(/\s+/g," ").slice(0,160):seo.d;c.href="https://dillamart.woldekidan426.workers.dev/"+(id?"?p="+encodeURIComponent(id):"")}
+new MutationObserver(function(){if(seo.t&&!$("sh").classList.contains("on"))seo()}).observe($("sh"),{attributes:true,attributeFilter:["class"]});
 var ds=0,dk=0;
 function openD(i){di=i;dq=1;dg=0;ds=0;dk=0;showD()}
 document.addEventListener("change",function(e){if(e.target.id=="ds"){ds=+e.target.value;showD()}else if(e.target.id=="dk"){dk=+e.target.value;showD()}});
@@ -322,7 +325,7 @@ if(RV[id])rvList(id);else fetch("/api/reviews?p="+encodeURIComponent(id)).then(f
 var openBase=openD;openD=function(i){draft={};openBase(i);$("box").scrollTop=0;hit({p:P[i][8]})};
 var old=null,shown=false;
 try{old=localStorage.getItem("dm-products");if(old){init(JSON.parse(old));shown=true}}catch(e){}
-fetch("products.json?v="+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){
+fetch("products.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){
 var D=JSON.parse(t),saved=false;try{localStorage.setItem("dm-products",t);saved=true}catch(e){}
 if(!shown)init(D);else if(t!==old&&saved&&!$("sh").classList.contains("on"))location.reload()}).catch(function(e){if(shown)return;$("grid").innerHTML='<div class="empty">ምርቶችን መጫን አልተቻለም።<br><small>'+((e&&e.message)||e)+'</small><br><button class="b add" onclick="location.reload()" style="width:auto;padding:10px 18px;margin-top:10px">እንደገና ሞክር</button></div>'});
 </script>

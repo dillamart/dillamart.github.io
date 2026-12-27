@@ -3,6 +3,12 @@ const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, header
 
 export default {
   async fetch(req, env) {
+    const u = new URL(req.url);
+    if (u.pathname === "/sitemap.xml") {
+      const d = await (await env.ASSETS.fetch(new URL("/products.json", u))).json();
+      const locs = ["/", ...d.products.map(p => "/?p=" + encodeURIComponent(p.id))];
+      return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + locs.map(l => "<url><loc>" + u.origin + l + "</loc></url>").join("") + "</urlset>", { headers: { "content-type": "application/xml" } });
+    }
     if (!["/api/orders", "/api/stock", "/api/telegram", "/api/status", "/api/reviews", "/api/hit"].includes(new URL(req.url).pathname)) return new Response("Not found", { status: 404 });
     return env.ORDERS.get(env.ORDERS.idFromName("main")).fetch(req);
   }
