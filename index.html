@@ -346,7 +346,7 @@ if(!n)g("myl").textContent="ምንም ትዕዛዝ አልተገኘም።"}).catc
 </script>
 <script>
 document.addEventListener("click",function(e){if(!e.target.dataset||!e.target.dataset.share)return;
-var b=e.target,p=P[di],u=location.origin+"/s?p="+encodeURIComponent(p[8].split("|")[0])+"&v=3";
+var b=e.target,p=P[di],u=location.origin+"/?p="+encodeURIComponent(p[8]);
 function ask(){prompt("ሊንኩን ይቅዱ፦",u)}
 function copy(){try{navigator.clipboard.writeText(u).then(function(){b.textContent="✅ ሊንኩ ተቀድቷል"},ask)}catch(x){ask()}}
 if(navigator.share)navigator.share({title:p[0],text:p[0]+" · "+fmt(p[1]),url:u}).catch(function(x){if(x.name!=="AbortError")copy()});else copy()});
