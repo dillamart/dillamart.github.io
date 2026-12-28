@@ -205,7 +205,7 @@ function grid(){
 var h="",n=0;
 P.forEach(function(p,i){
 if(p[11])return;
-if(cat=="Fav"?fav.indexOf(p[8])<0:cat!="All"&&p[3]!=cat)return;
+if(!term&&(cat=="Fav"?fav.indexOf(p[8])<0:cat!="All"&&p[3]!=cat))return;
 if(term&&p[0].toLowerCase().indexOf(term)<0)return;
 if(++n>lim)return;
 var q=qty[i]||1,off=p[2]?Math.round((1-p[1]/p[2])*100):0;
