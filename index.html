@@ -160,13 +160,6 @@ body::before{background:#1a2aa8}
 .th button{padding:0;overflow:hidden;background:#fff}.th img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .ib{background:#eef1ff;border:2px solid #c3ccfa;margin:12px 0}.ib[hidden]{display:none}.ib .ibi{background:#fff}.ib .ibb{background:#1a2aa8;color:#fff;padding:10px}
 .ib{background:#fff5f5;border-color:#fbcdd2;border-radius:18px;margin:8px 0}.ib .ibb{background:#d92626}.ib{gap:7px;padding:8px}.ib .ibt b{font-size:13.5px}.ib .ibt{font-size:11px}.ib .ibi{width:36px;height:36px}.ib .ibb{padding:9px 8px;font-size:13px}.ib .ibx{padding:2px}
-.sx{padding:16px 34px 32px;gap:8px}
-.ar{width:26px;height:26px;font-size:18px}.ar.l{left:4px}.ar.r{right:4px}
-.sxi{width:min(150px,42vw);height:min(150px,42vw);border-radius:18px;border:3px solid #fff;box-shadow:0 0 0 5px #ffffff33,0 12px 26px #0007}
-.sxi img{object-fit:contain}
-.sxt strong{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.sxt .b{padding:10px 12px!important}
-.ban{touch-action:pan-y pinch-zoom}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -212,7 +205,7 @@ function grid(){
 var h="",n=0;
 P.forEach(function(p,i){
 if(p[11])return;
-if(!term&&(cat=="Fav"?fav.indexOf(p[8])<0:cat!="All"&&p[3]!=cat))return;
+if(cat=="Fav"?fav.indexOf(p[8])<0:cat!="All"&&p[3]!=cat)return;
 if(term&&p[0].toLowerCase().indexOf(term)<0)return;
 if(++n>lim)return;
 var q=qty[i]||1,off=p[2]?Math.round((1-p[1]/p[2])*100):0;
@@ -228,7 +221,7 @@ function room(i){var s=P[i][10];if(s===undefined)return Infinity;for(var k in ca
 function put(i,n){var r=room(i);if(n>r){alert("ያለው "+P[i][10]+" ብቻ ነው።");n=r}if(n>0)cart[i]=(cart[i]||0)+n;return n>0}
 function add(i){var ok=put(i,qty[i]||1);qty[i]=1;save();bar();grid();return ok}
 var ACC={"የኢትዮጵያ ንግድ ባንክ":"1000131789808","አዋሽ ባንክ":"013201175671000","ቴሌብር":"0926877902"};
-function acc(v){return ACC[v]?v+"፦ <b style=\"user-select:all\">"+ACC[v]+"</b><br>ስም፦ Wolde Kidan Banta Bunaro":""}
+function acc(v){return ACC[v]?v+"፦ <b style=\"user-select:all\">"+ACC[v]+"</b><br>ስም፦ Wolde Kidan Banta Bunaro<br><b>ከከፈሉ በኋላ የደረሰኙን ስክሪንሾት በቴሌግራም ይላኩ።</b>":""}
 var DF=100,F={};try{F=JSON.parse(localStorage.getItem("dm-form"))||{}}catch(e){}
 function esc(v){return String(v||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
 function fld(k,l,type){return '<input class="s" data-f="'+k+'" type="'+type+'" placeholder="'+l+'" aria-label="'+l+'" value="'+esc(F[k])+'" style="margin-bottom:8px">'}
@@ -309,11 +302,7 @@ else if(t.id=="bo"||t.id=="hc")sheet()
 });
 $("qb").addEventListener("click",function(){$("q").blur();$("tabs").scrollIntoView({behavior:"smooth"})});
 $("q").addEventListener("input",function(e){term=e.target.value.trim().toLowerCase();lim=40;grid()});
-var sx=null,sy=0;
-$("ban").addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-$("ban").addEventListener("touchend",function(e){if(sx===null)return;var x=e.changedTouches[0].clientX-sx,y=e.changedTouches[0].clientY-sy;sx=null;if(BN.length&&Math.abs(x)>40&&Math.abs(x)>Math.abs(y)){bi=(bi+(x<0?1:-1)+BN.length)%BN.length;ban()}});
-$("ban").addEventListener("touchcancel",function(){sx=null});
-setInterval(function(){if(BN.length&&sx===null){bi=(bi+1)%BN.length;ban()}},4000);
+setInterval(function(){if(BN.length){bi=(bi+1)%BN.length;ban()}},4000);
 function applySettings(){var a=document.querySelectorAll("a");for(var i=0;i<a.length;i++){var h=a[i].getAttribute("href")||"";if(h.indexOf("ORDER_WOLDE")>-1)a[i].href="https://t.me/"+ST.order;else if(h.indexOf("t.me/dgebeya")>-1)a[i].href="https://t.me/"+ST.channel;else if(h.indexOf("tel:")==0)a[i].href="tel:"+ST.phone}}
 function init(D){ST=D.settings||ST;if(ST.fee!=null)DF=+ST.fee;var seen={};
 D.products.forEach(function(x){P.push([x.n,x.p,x.o||0,x.c,"🛍️","#1f2a25",x.img||"",x.s===0||x.s===false?0:1,x.id]);var k=P.length-1;if(x.imgs&&x.imgs.length)IM[x.id]=x.imgs.slice(0,3);if(x.v||x.d)INFO[k]={v:x.v,d:x.d};if(x.f)BN.push(k);if(!seen[x.c]){seen[x.c]=1;CATS.push([x.c=="Lights"?"Lights & Humidifiers":x.c,x.c])}
@@ -335,14 +324,6 @@ $("rb").onclick=function(){var n=$("rn").value.trim(),t=$("rt").value.trim(),m=$
 fetch("/api/reviews",{method:"POST",body:JSON.stringify({p:id,name:n,text:t,stars:$("rs").value})}).then(function(r){if(!r.ok)throw 1;draft={};$("rt").value="";m.textContent="እናመሰግናለን። ከጸደቀ በኋላ ይታያል።"}).catch(function(){m.textContent="አልተላከም። ቆይተው ይሞክሩ።"})};
 if(RV[id])rvList(id);else fetch("/api/reviews?p="+encodeURIComponent(id)).then(function(r){if(!r.ok)throw 1;return r.json()}).then(function(l){RV[id]=l;if(P[di][8]===id)rvList(id)}).catch(function(){})};
 var openBase=openD;openD=function(i){draft={};openBase(i);$("box").scrollTop=0;hit({p:P[i][8]})};
-var simBase=showD;showD=function(){simBase();var p=P[di],l=[];
-for(var n=1;n<P.length&&l.length<4;n++){var i=(di+n)%P.length,x=P[i];if(!x[11]&&x[7]&&x[3]===p[3]&&x[8]!==p[8])l.push(i)}
-if(!l.length)return;
-$("box").insertAdjacentHTML("beforeend",'<div class="dh" style="margin:18px 0 8px">ተመሳሳይ ዕቃዎች</div><div class="grid">'+l.map(function(i){var x=P[i];return '<div class="p"><div class="img" data-d="'+i+'">'+pic(x)+'</div><div class="n" data-d="'+i+'">'+x[0]+'</div><div class="pr">'+(x[12]?'ከ '+fmt(Math.min.apply(null,x[12].map(function(v){return P[v][1]}))):fmt(x[1]))+'</div></div>'}).join("")+'</div>')};
-(function(){var b=document.createElement("button");b.type="button";b.textContent="↑";b.setAttribute("aria-label","ወደ ላይ");
-b.style.cssText="position:fixed;right:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border-radius:50%;border:0;background:#1a2aa8;color:#fff;font-size:22px;box-shadow:0 4px 12px #0005;z-index:6;cursor:pointer;display:none";
-b.onclick=function(){window.scrollTo({top:0,behavior:"smooth"})};document.body.appendChild(b);
-window.addEventListener("scroll",function(){b.style.display=window.scrollY>700?"block":"none"},{passive:true})})();
 var old=null,shown=false;
 try{old=localStorage.getItem("dm-products");if(old){init(JSON.parse(old));shown=true}}catch(e){}
 fetch("products.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){
@@ -365,7 +346,7 @@ if(!n)g("myl").textContent="ምንም ትዕዛዝ አልተገኘም።"}).catc
 </script>
 <script>
 document.addEventListener("click",function(e){if(!e.target.dataset||!e.target.dataset.share)return;
-var b=e.target,p=P[di],u=location.origin+"/s?p="+encodeURIComponent(p[8]);
+var b=e.target,p=P[di],u=location.origin+"/?p="+encodeURIComponent(p[8]);
 function ask(){prompt("ሊንኩን ይቅዱ፦",u)}
 function copy(){try{navigator.clipboard.writeText(u).then(function(){b.textContent="✅ ሊንኩ ተቀድቷል"},ask)}catch(x){ask()}}
 if(navigator.share)navigator.share({title:p[0],text:p[0]+" · "+fmt(p[1]),url:u}).catch(function(x){if(x.name!=="AbortError")copy()});else copy()});
