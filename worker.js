@@ -173,6 +173,12 @@ export class Orders {
         if (real !== o.total) o.text += "\n\n⚠️ ትክክለኛው ጠቅላላ፦ " + real + " ብር (የተላከው፦ " + o.total + " ብር)";
         o.total = real;
       }
+      // warn (don't reject: the customer's Telegram message is sent either way) when stock is short
+      const stock = (await this.db.get("stock")) || {}, want = {};
+      for (const i of o.items) want[i.id] = (want[i.id] || 0) + i.q;
+      for (const [id, q] of Object.entries(want)) {
+        if (stock[id] !== undefined && q > stock[id]) o.text += "\n\n⚠️ ክምችት አይበቃም፦ " + id + " (የታዘዘ፦ " + q + "፣ ያለ፦ " + Math.max(0, stock[id]) + ")";
+      }
       const last = [...(await this.db.list({ prefix: "o:", reverse: true, limit: 20 })).values()];
       const ref = /^[a-z0-9]{16,40}$/.test(body.ref) ? body.ref : null;
       const same = last.find(p => p.text === o.text && Date.now() - p.at < 120000);
