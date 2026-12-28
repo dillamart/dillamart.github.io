@@ -263,7 +263,7 @@ function send(){var bad=!(F.n||"").trim()||!(F.a||"").trim()||!/^(\+?251|0)?[79]
 if(bad){$("fe").textContent="እባክዎ ስም፣ ትክክለኛ ስልክ ቁጥር እና አድራሻ ይሙሉ።";return}
 var c=cnt(),m="ሰላም Dilla Mart፣ ትዕዛዝ እፈልጋለሁ:\n";
 for(var k in cart)m+="• "+P[k][0]+" × "+cart[k]+" = "+fmt(P[k][1]*cart[k])+"\n";
-m+="የዕቃ ድምር: "+fmt(c[1])+"\nማድረሻ: "+fmt(DF)+"\nጠቅላላ: "+fmt(c[1]+DF)+"\n\nስም: "+F.n.trim()+"\nስልክ: "+F.t.trim()+"\nአድራሻ: "+F.a.trim()+"\nክፍያ: "+(F.y||"ዕቃው ሲደርስ");lastO=m;
+m+="የዕቃ ድምር: "+fmt(c[1])+"\nማድረሻ: "+fmt(DF)+"\nጠቅላላ: "+fmt(c[1]+DF)+"\n\nስም: "+F.n.trim()+"\nስልክ: "+F.t.trim()+"\nአድራሻ: "+F.a.trim()+"\nክፍያ: "+(F.y||"ዕቃው ሲደርስ")+(ACC[F.y]?"\n\n🧾 የደረሰኝ ስክሪንሾት እልካለሁ።":"");lastO=m;
 try{navigator.clipboard.writeText(m)}catch(e){}
 var ref=Array.from(crypto.getRandomValues(new Uint8Array(12)),function(b){return("0"+b.toString(16)).slice(-2)}).join("");saveRef(ref);
 var sent=Object.assign({},cart);
