@@ -12,7 +12,7 @@ export default {
       const to = "/?p=" + encodeURIComponent(p.id);
       const title = e(p.n + " · " + Number(p.p).toLocaleString("en-US") + " ብር");
       const img = p.img ? e(new URL(p.img, u.origin + "/").href) : u.origin + "/icon-512.jpg";
-      return new Response(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><meta name="robots" content="noindex"><meta property="og:type" content="website"><meta property="og:site_name" content="Dilla Mart"><meta property="og:title" content="${title}"><meta property="og:description" content="${e(p.d || "Dilla Mart ላይ ይዘዙ").slice(0, 200)}"><meta property="og:image" content="${img}"><script>location.replace(${JSON.stringify(to)})</script></head><body><a href="${e(to)}">${title}</a></body></html>`, { headers: { "content-type": "text/html; charset=utf-8" } });
+      return new Response(`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title><meta name="robots" content="noindex"><meta property="og:type" content="website"><meta property="og:site_name" content="Dilla Mart"><meta property="og:title" content="${title}"><meta property="og:description" content="${e(p.d || "Dilla Mart ላይ ይዘዙ").slice(0, 200)}"><meta property="og:image" content="${img}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${img}"><script>location.replace(${JSON.stringify(to)})</script></head><body><a href="${e(to)}">${title}</a></body></html>`, { headers: { "content-type": "text/html; charset=utf-8" } });
     }
     if (u.pathname === "/sitemap.xml") {
       const d = await (await env.ASSETS.fetch(new URL("/products.json", u))).json();
