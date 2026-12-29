@@ -23,6 +23,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans Ethiop
 h1{font-size:22px;margin:16px 0 2px}
 .sub{color:var(--mu);font-size:13px;margin:0 0 12px}
 .ph{display:flex;gap:8px;margin-bottom:10px}
+#ud{position:fixed;right:10px;z-index:6}
 .ph a{flex:1;text-align:center;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--tx);text-decoration:none;font-size:14px;background:var(--card)}
 .s{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:15px}
 .s:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--g);outline-offset:2px}
@@ -160,6 +161,7 @@ body::before{background:#1a2aa8}
 .th button{padding:0;overflow:hidden;background:#fff}.th img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .ib{background:#eef1ff;border:2px solid #c3ccfa;margin:12px 0}.ib[hidden]{display:none}.ib .ibi{background:#fff}.ib .ibb{background:#1a2aa8;color:#fff;padding:10px}
 .ib{background:#fff5f5;border-color:#fbcdd2;border-radius:18px;margin:8px 0}.ib .ibb{background:#d92626}.ib{gap:7px;padding:8px}.ib .ibt b{font-size:13.5px}.ib .ibt{font-size:11px}.ib .ibi{width:36px;height:36px}.ib .ibb{padding:9px 8px;font-size:13px}.ib .ibx{padding:2px}
+body:has(.sh.on) #ud{display:none!important}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -205,7 +207,7 @@ function grid(){
 var h="",n=0;
 P.forEach(function(p,i){
 if(p[11])return;
-if(cat=="Fav"?fav.indexOf(p[8])<0:cat!="All"&&p[3]!=cat)return;
+if(!term&&(cat=="Fav"?fav.indexOf(p[8])<0:cat!="All"&&p[3]!=cat))return;
 if(term&&p[0].toLowerCase().indexOf(term)<0)return;
 if(++n>lim)return;
 var q=qty[i]||1,off=p[2]?Math.round((1-p[1]/p[2])*100):0;
@@ -277,7 +279,7 @@ try{navigator.clipboard.writeText(lastO).then(function(){$("cm").textContent=ok}
 document.addEventListener("click",function(e){
 var t=e.target,d=t.dataset||{};
 if(d.more){lim+=40;grid()}
-else if(d.c){cat=d.c;lim=40;tabs();grid()}
+else if(d.c){cat=d.c;term="";$("q").value="";lim=40;tabs();grid()}
 else if(d.bs!==undefined){bi=(bi+ +d.bs+BN.length)%BN.length;ban()}
 else if(d.s!==undefined){bi=+d.s;ban()}
 else if(d.d!==undefined)openD(+d.d)
@@ -355,5 +357,9 @@ function sync(){var on=sh.classList.contains("on");if(on&&!pushed){history.pushS
 new MutationObserver(sync).observe(sh,{attributes:true,attributeFilter:["class"]});
 window.addEventListener("popstate",function(){pushed=false;sh.classList.remove("on")});sync()})();
 </script>
+<div id="ud" style="position:fixed;right:10px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;flex-direction:column;gap:8px">
+<button type="button" aria-label="ወደ ላይ" onclick="scrollTo({top:0,behavior:'smooth'})" style="width:44px;height:44px;border-radius:50%;border:0;background:#1a2aa8;color:#fff;font-size:20px;box-shadow:0 2px 8px #0004">▲</button>
+<button type="button" aria-label="ወደ ታች" onclick="scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'})" style="width:44px;height:44px;border-radius:50%;border:0;background:#1a2aa8;color:#fff;font-size:20px;box-shadow:0 2px 8px #0004">▼</button>
+</div>
 </body>
 </html>
