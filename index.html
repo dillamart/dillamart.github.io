@@ -190,7 +190,7 @@ body:has(.sh.on) #ud{display:none!important}
 <div class="ban" id="ban"></div>
 </div></div>
 <div class="w">
-<div id="count"></div>
+<div id="count" role="button" tabindex="0" style="cursor:pointer" onclick="window.scrollBy({top:innerHeight*0.7,behavior:'smooth'})"></div>
 <div class="tabs" id="tabs"></div>
 <div class="grid" id="grid"><div class="empty">ይጫናል...</div></div>
 <footer>
@@ -220,7 +220,7 @@ $("ban").innerHTML=h+'</div>'}
 function tabs(){$("tabs").innerHTML=CATS.map(function(c){return'<button class="'+(c[1]==cat?'on':'')+'" data-c="'+c[1]+'">'+c[0]+'</button>'}).join("")}
 function grid(){
 var h="",n=0;
-var all=P.filter(function(p){return!p[11]}).length;$("count").textContent=all?"🛍 "+all+" ዕቃዎች አሉን ⬇️ ወደ ታች ይሸብልሉ":"";
+var all=P.filter(function(p){return!p[11]}).length;$("count").textContent=all?"🛍 "+all+" ዕቃዎች አሉን — ተጨማሪ ለማየት እዚህ ይንኩ ⬇️":"";
 P.forEach(function(p,i){
 if(p[11])return;
 if(!term&&(cat=="Fav"?fav.indexOf(p[8])<0:cat!="All"&&p[3]!=cat))return;
