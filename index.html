@@ -190,7 +190,6 @@ body:has(.sh.on) #ud{display:none!important}
 <div class="ban" id="ban"></div>
 </div></div>
 <div class="w">
-<div id="count" role="button" tabindex="0" style="cursor:pointer" onclick="window.scrollBy({top:innerHeight*0.7,behavior:'smooth'})"></div>
 <div class="tabs" id="tabs"></div>
 <div class="grid" id="grid"><div class="empty">ይጫናል...</div></div>
 <footer>
@@ -220,7 +219,7 @@ $("ban").innerHTML=h+'</div>'}
 function tabs(){$("tabs").innerHTML=CATS.map(function(c){return'<button class="'+(c[1]==cat?'on':'')+'" data-c="'+c[1]+'">'+c[0]+'</button>'}).join("")}
 function grid(){
 var h="",n=0;
-var all=P.filter(function(p){return!p[11]}).length;$("count").textContent=all?"🛍 "+all+" ዕቃዎች አሉን — ተጨማሪ ለማየት እዚህ ይንኩ ⬇️":"";
+var all=P.filter(function(p){return!p[11]}).length;
 P.forEach(function(p,i){
 if(p[11])return;
 if(!term&&(cat=="Fav"?fav.indexOf(p[8])<0:cat!="All"&&p[3]!=cat))return;
@@ -229,7 +228,7 @@ if(++n>lim)return;
 var q=qty[i]||1,off=p[2]?Math.round((1-p[1]/p[2])*100):0;
 h+='<div class="p">'+(off?'<span class="off">-'+off+'%</span>':'')+'<div class="img" data-d="'+i+'" style="background:'+p[5]+'">'+pic(p)+'</div><div class="n" data-d="'+i+'">'+p[0]+'</div><div class="st'+(p[7]?'':' no')+'">'+(p[7]?'አለ':'አልቋል')+'</div><div class="pr">'+(p[12]?'ከ ':'')+fmt(p[12]?Math.min.apply(null,p[12].map(function(v){return P[v][1]})):p[1])+(p[2]?'<s>'+p[2]+'</s>':'')+'</div><div class="q"><button data-m="'+i+'" aria-label="ቀንስ">−</button><span>'+q+'</span><button data-a="'+i+'" aria-label="ጨምር">+</button></div>'+(p[7]&&p[12]?'<button class="b add" data-d="'+i+'">ምርጫ ይምረጡ</button>':p[7]?'<button class="b add" data-add="'+i+'">ወደ ካርት</button><button class="b now" data-now="'+i+'">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>'
 });
-if(n>lim)h+='<button class="b now" data-more="1" style="grid-column:1/-1;padding:14px">ተጨማሪ አሳይ ('+(n-lim)+' ቀሪ)</button>';
+if(n>lim)h+='<button class="b now" data-more="1" style="grid-column:1/-1;padding:14px">🛍 '+all+' ዕቃዎች አሉን — ተጨማሪ ለማየት እዚህ ይንኩ ⬇️</button>';
 $("grid").innerHTML=h||'<div class="empty">ምንም ዕቃ አልተገኘም። ሌላ ቃል ይሞክሩ።</div>'
 }
 function cnt(){var n=0,t=0;for(var k in cart){n+=cart[k];t+=cart[k]*P[k][1]}return[n,t]}
@@ -294,7 +293,7 @@ function fail(){var t=$("ot");t.select();var r=false;try{r=document.execCommand(
 try{navigator.clipboard.writeText(lastO).then(function(){$("cm").textContent=ok},fail)}catch(e){fail()}}
 document.addEventListener("click",function(e){
 var t=e.target,d=t.dataset||{};
-if(d.more){lim+=90;grid()}
+if(d.more){lim=10000;grid()}
 else if(d.c){cat=d.c;term="";$("q").value="";lim=90;tabs();grid()}
 else if(d.bs!==undefined){bi=(bi+ +d.bs+BN.length)%BN.length;ban()}
 else if(d.s!==undefined){bi=+d.s;ban()}
