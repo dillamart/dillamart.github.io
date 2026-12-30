@@ -176,6 +176,7 @@ body:has(.sh.on) #ud{display:none!important}
 .pr{font-size:13px;margin-top:auto}.pr s{display:block;margin:0}.p .b{font-size:11.5px;padding:8px 2px}.off{top:8px;left:8px;font-size:9px;padding:2px 4px}
 #ud{right:8px;bottom:calc(86px + env(safe-area-inset-bottom,0px));gap:8px;background:none;border:0;box-shadow:none;overflow:visible;border-radius:0}#ud button{width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,#2b44d6,#1a2aa8);border:2px solid #fff;box-shadow:0 3px 10px #1a2aa866}#ud button+button{border-top:2px solid #fff}#ud svg{width:18px;height:18px}
 @media (min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.n{font-size:13px;min-height:34px}.p .b{font-size:12.5px}.pr{font-size:14px}.n:focus-visible{outline:2px solid var(--g);outline-offset:2px}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -206,17 +207,17 @@ body:has(.sh.on) #ud{display:none!important}
 <div class="sh" id="sh"><div class="box" id="box"></div></div>
 <script>
 var P=[],INFO,BN=[],ST={phone:"0926877902",order:"ORDER_WOLDE",channel:"dgebeya"},CATS=[["ሁሉም","All"],["❤️ የወደድኳቸው","Fav"]];
-function pic(p,b){return p[6]?'<img src="'+p[6]+'" alt="'+esc(p[0])+'"'+(b?'':' loading="lazy"')+'>':p[4]}
+function pic(p,b){return p[6]?'<img src="'+esc(p[6])+'" alt="'+esc(p[0])+'"'+(b?'':' loading="lazy"')+'>':p[4]}
 var IM={},lim=90,cat="All",term="",qty={},cart={},bi=0,di=0,dq=1,dg=0;
 function $(i){return document.getElementById(i)}
 function fmt(n){return n.toLocaleString("en-US")+" ብር"}
 function save(){try{var o={};for(var k in cart)if(P[k])o[P[k][8]]=cart[k];localStorage.setItem("dm-cart3",JSON.stringify(o))}catch(e){}}
 function ban(){var h="";
-BN.forEach(function(k,i){var p=P[k];h+='<div class="sx'+(i==bi?' on':'')+'"><div class="sxt"><em>⭐ ተመራጭ ዕቃ</em><strong data-d="'+k+'">'+p[0]+'</strong><div class="sxp">'+fmt(p[1])+'</div><button class="b add" data-d="'+k+'" style="width:auto;padding:10px 18px">አሁን ይዘዙ</button></div><div class="sxi" data-d="'+k+'">'+pic(p)+'</div></div>'});
+BN.forEach(function(k,i){var p=P[k];h+='<div class="sx'+(i==bi?' on':'')+'"><div class="sxt"><em>⭐ ተመራጭ ዕቃ</em><strong data-d="'+k+'">'+esc(p[0])+'</strong><div class="sxp">'+fmt(p[1])+'</div><button class="b add" data-d="'+k+'" style="width:auto;padding:10px 18px">አሁን ይዘዙ</button></div><div class="sxi" data-d="'+k+'">'+pic(p)+'</div></div>'});
 h+='<button class="ar l" data-bs="-1" aria-label="ወደ ኋላ">‹</button><button class="ar r" data-bs="1" aria-label="ወደ ፊት">›</button><div class="dots">';
 BN.forEach(function(k,i){h+='<i data-s="'+i+'" class="'+(i==bi?'on':'')+'"></i>'});
 $("ban").innerHTML=h+'</div>'}
-function tabs(){$("tabs").innerHTML=CATS.map(function(c){return'<button class="'+(c[1]==cat?'on':'')+'" data-c="'+c[1]+'">'+c[0]+'</button>'}).join("")}
+function tabs(){$("tabs").innerHTML=CATS.map(function(c){return'<button class="'+(c[1]==cat?'on':'')+'" data-c="'+esc(c[1])+'">'+esc(c[0])+'</button>'}).join("")}
 function grid(){
 var h="",n=0;
 var all=P.filter(function(p){return!p[11]}).length;
@@ -226,7 +227,7 @@ if(!term&&(cat=="Fav"?fav.indexOf(p[8])<0:cat!="All"&&p[3]!=cat))return;
 if(term&&p[0].toLowerCase().indexOf(term)<0)return;
 if(++n>lim)return;
 var q=qty[i]||1,off=p[2]?Math.round((1-p[1]/p[2])*100):0;
-h+='<div class="p">'+(off?'<span class="off">-'+off+'%</span>':'')+'<div class="img" data-d="'+i+'" style="background:'+p[5]+'">'+pic(p)+'</div><div class="n" data-d="'+i+'">'+p[0]+'</div><div class="st'+(p[7]?'':' no')+'">'+(p[7]?'አለ':'አልቋል')+'</div><div class="pr">'+(p[12]?'ከ ':'')+fmt(p[12]?Math.min.apply(null,p[12].map(function(v){return P[v][1]})):p[1])+(p[2]?'<s>'+p[2]+'</s>':'')+'</div><div class="q"><button data-m="'+i+'" aria-label="ቀንስ">−</button><span>'+q+'</span><button data-a="'+i+'" aria-label="ጨምር">+</button></div>'+(p[7]&&p[12]?'<button class="b add" data-d="'+i+'">ምርጫ ይምረጡ</button>':p[7]?'<button class="b add" data-add="'+i+'">ወደ ካርት</button><button class="b now" data-now="'+i+'">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>'
+h+='<div class="p">'+(off?'<span class="off">-'+off+'%</span>':'')+'<div class="img" data-d="'+i+'" style="background:'+p[5]+'">'+pic(p)+'</div><div class="n" role="button" tabindex="0" data-d="'+i+'">'+esc(p[0])+'</div><div class="st'+(p[7]?'':' no')+'">'+(p[7]?'አለ':'አልቋል')+'</div><div class="pr">'+(p[12]?'ከ ':'')+fmt(p[12]?Math.min.apply(null,p[12].map(function(v){return P[v][1]})):p[1])+(p[2]?'<s>'+esc(p[2])+'</s>':'')+'</div><div class="q"><button data-m="'+i+'" aria-label="ቀንስ">−</button><span>'+q+'</span><button data-a="'+i+'" aria-label="ጨምር">+</button></div>'+(p[7]&&p[12]?'<button class="b add" data-d="'+i+'">ምርጫ ይምረጡ</button>':p[7]?'<button class="b add" data-add="'+i+'">ወደ ካርት</button><button class="b now" data-now="'+i+'">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>'
 });
 if(n>lim)h+='<button class="b now" data-more="1" style="grid-column:1/-1;padding:14px">🛍 '+all+' ዕቃዎች አሉን — ተጨማሪ ለማየት እዚህ ይንኩ ⬇️</button>';
 $("grid").innerHTML=h||'<div class="empty">ምንም ዕቃ አልተገኘም። ሌላ ቃል ይሞክሩ።</div>'
@@ -248,13 +249,13 @@ function sheet(){
 var c=cnt(),h='<h2>🛒 ካርትዎ</h2>';
 if(!c[0]){h+='<div class="empty">ካርት ባዶ ነው። ዕቃ ይጨምሩ።</div><button class="b gh" data-x="1">ዝጋ</button>'}
 else{
-for(var k in cart){h+='<div class="it"><div class="t">'+P[k][0]+'<small>'+fmt(P[k][1])+'</small></div><button data-cm="'+k+'">−</button><b>'+cart[k]+'</b><button data-ca="'+k+'">+</button></div>'}
+for(var k in cart){h+='<div class="it"><div class="t">'+esc(P[k][0])+'<small>'+fmt(P[k][1])+'</small></div><button data-cm="'+k+'">−</button><b>'+cart[k]+'</b><button data-ca="'+k+'">+</button></div>'}
 h+='<div class="sub">ዕቃዎች፦ '+fmt(c[1])+'<br>ማድረሻ (ዲላ)፦ '+fmt(DF)+'</div><div class="tot"><span>ጠቅላላ</span><span>'+fmt(c[1]+DF)+'</span></div>'+fld("n","ስም *","text")+fld("t","ስልክ ቁጥር * (09...)","tel")+fld("a","ሰፈር / አድራሻ *","text")+'<select class="s" data-f="y" aria-label="ክፍያ" style="margin-bottom:8px">'+["ዕቃው ሲደርስ","የኢትዮጵያ ንግድ ባንክ","አዋሽ ባንክ","ቴሌብር"].map(function(o){return '<option'+(F.y===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select><div class="sub" id="acc">'+acc(F.y)+'</div><div class="sub" id="fe" role="alert"></div><div class="row"><button class="b gh" data-x="1">ዝጋ</button><button class="b add" data-send="1">በቴሌግራም ላክ</button></div>'}
 h+='<div class="sub" style="text-align:center;margin:14px 0 0">🛒 ትዕዛዝዎን በስልክ ወይም በቴሌግራም ያረጋግጡ</div>';
 $("box").innerHTML=h;$("sh").classList.add("on")
 }
 INFO={};
-function vlink(i){var I=INFO[i]||{};return I.v||"https://t.me/"+ST.order}
+function vlink(i){var I=INFO[i]||{};return /^https?:\/\//i.test(I.v||"")?I.v:"https://t.me/"+ST.order}
 function descr(i){var I=INFO[i]||{};return I.d||DS[P[i][3]]||""}
 var DS={"Home":"✔ ለቤት አገልግሎት ተመራጭ ✔ ጠንካራ እና ዘላቂ ✔ ለመጠቀም ቀላል","Tools":"✔ ለሥራ እና ለጥገና ተመራጭ ✔ ጠንካራ ✔ ለመጠቀም ቀላል","Kitchen":"✔ ለኩሽና ተመራጭ ✔ ለማጽዳት ቀላል ✔ ዘላቂ","Lights":"✔ ለቤት ውበት እና ብርሃን ✔ ኃይል ቆጣቢ ✔ ለመጠቀም ቀላል","Baby":"✔ ለልጆች ተመራጭ ✔ ደህንነቱ የተጠበቀ ✔ ለማጽዳት ቀላል"};
 function pick(){var p=P[di];return p[12]?p[12][ds*(p[14].length||1)+dk]:di}
@@ -262,7 +263,7 @@ function opts(p){if(!p[12])return"";var h="";if(p[13].length)h+='<select class="
 function showD(){var p=P[di],ph=[p[6]].concat(IM[p[8].split("|")[0]]||[]),bg=[p[5],"#1a2622","#222b35"],h='<div class="top"><button class="cl" data-x="1" aria-label="ዝጋ">✕</button></div><div class="dimg" style="background:'+bg[dg]+'">'+(ph.length>1?'<img src="'+esc(ph[dg])+'" alt="'+esc(p[0])+'">':pic(p,1))+'</div><div class="th">';
 if(ph.length>1)ph.forEach(function(u,k){h+='<button class="'+(k==dg?'on':'')+'" data-ph="'+k+'" aria-label="ፎቶ '+(k+1)+'"><img src="'+esc(u)+'" alt=""></button>'});
 if(!p[6])for(var k=0;k<3;k++)h+='<button class="'+(k==dg?'on':'')+'" data-dt="'+k+'" style="background:'+bg[k]+'">'+p[4]+'</button>';
-h+='</div>'+((INFO[di]||{}).v?'<a class="vb" href="'+vlink(di)+'" target="_blank" rel="noopener">🎬 የዕቃውን ቪዲዮ ይመልከቱ (Watch Video)</a>':"")+'<div class="dn">'+p[0]+'</div><div class="dp">'+fmt(P[pick()][1])+(p[2]?'<s style="color:var(--mu);font-size:13px;font-weight:400;margin-left:8px">'+p[2]+'</s>':'')+'</div><button class="vb" data-share="1" style="width:100%;cursor:pointer;font-family:inherit">🔗 ይህን ዕቃ አጋራ</button><div class="sb">'+(P[pick()][7]?'🟢 አለ (በመጋዘን ይገኛል)':'🔴 አልቋል')+'</div><div class="dh">📢 መግለጫ</div><div class="dd">'+descr(di)+'</div>'+opts(p)+'<div class="dq"><button data-dm="1" aria-label="ቀንስ">−</button><span>'+dq+'</span><button data-dp="1" aria-label="ጨምር">+</button></div><div class="dt">ድምር ዋጋ: <b>'+fmt(P[pick()][1]*dq)+'</b></div><div class="row">'+(P[pick()][7]?'<button class="b add" data-dadd="1">ወደ ካርት</button><button class="b now" data-dnow="1">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>';
+h+='</div>'+((INFO[di]||{}).v?'<a class="vb" href="'+esc(vlink(di))+'" target="_blank" rel="noopener">🎬 የዕቃውን ቪዲዮ ይመልከቱ (Watch Video)</a>':"")+'<div class="dn">'+esc(p[0])+'</div><div class="dp">'+fmt(P[pick()][1])+(p[2]?'<s style="color:var(--mu);font-size:13px;font-weight:400;margin-left:8px">'+esc(p[2])+'</s>':'')+'</div><button class="vb" data-share="1" style="width:100%;cursor:pointer;font-family:inherit">🔗 ይህን ዕቃ አጋራ</button><div class="sb">'+(P[pick()][7]?'🟢 አለ (በመጋዘን ይገኛል)':'🔴 አልቋል')+'</div><div class="dh">📢 መግለጫ</div><div class="dd">'+esc(descr(di))+'</div>'+opts(p)+'<div class="dq"><button data-dm="1" aria-label="ቀንስ">−</button><span>'+dq+'</span><button data-dp="1" aria-label="ጨምር">+</button></div><div class="dt">ድምር ዋጋ: <b>'+fmt(P[pick()][1]*dq)+'</b></div><div class="row">'+(P[pick()][7]?'<button class="b add" data-dadd="1">ወደ ካርት</button><button class="b now" data-dnow="1">አሁን ይዘዝ</button>':'<button class="b" disabled>አልቋል</button>')+'</div>';
 $("box").innerHTML=h;$("sh").classList.add("on");seo(p[8].split("|")[0],p[0],(INFO[di]||{}).d)}
 function seo(id,n,d){var m=document.querySelector('meta[name="description"]'),c=document.querySelector('link[rel="canonical"]');if(!c){c=document.createElement("link");c.rel="canonical";document.head.appendChild(c)}if(!seo.t){seo.t=document.title;seo.d=m.content}document.title=id?n+" | Dilla Mart ዲላ":seo.t;m.content=id&&d?String(d).replace(/\s+/g," ").slice(0,160):seo.d;c.href="https://dillamart.woldekidan426.workers.dev/"+(id?"?p="+encodeURIComponent(id):"")}
 new MutationObserver(function(){if(seo.t&&!$("sh").classList.contains("on"))seo()}).observe($("sh"),{attributes:true,attributeFilter:["class"]});
@@ -291,6 +292,7 @@ document.getElementById("tgl").click()}
 function copyO(){var ok=" ✅ ተቀድቷል። አሁን ቴሌግራም ላይ ይለጥፉ።";
 function fail(){var t=$("ot");t.select();var r=false;try{r=document.execCommand("copy")}catch(e){}$("cm").textContent=r?ok:"ጽሑፉን ተጭነው ይቅዱ፣ ከዚያ ቴሌግራም ላይ ይለጥፉ።"}
 try{navigator.clipboard.writeText(lastO).then(function(){$("cm").textContent=ok},fail)}catch(e){fail()}}
+document.addEventListener("keydown",function(e){if((e.key=="Enter"||e.key==" ")&&e.target.getAttribute("role")=="button"){e.preventDefault();e.target.click()}});
 document.addEventListener("click",function(e){
 var t=e.target,d=t.dataset||{};
 if(d.more){lim=10000;grid()}
